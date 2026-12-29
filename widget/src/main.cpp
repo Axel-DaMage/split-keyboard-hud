@@ -10,9 +10,12 @@
 #include <QFileInfo>
 #include <QFileSystemWatcher>
 #include <QGuiApplication>
+#include <QJsonDocument>
+#include <QJsonObject>
 #include <QProcess>
 #include <QRandomGenerator>
 #include <QScreen>
+#include <QStandardPaths>
 #include <QThread>
 #include <QTimer>
 
@@ -23,6 +26,27 @@
 namespace {
 
 quint64 bitForKey(const KeyCap &k) { return 1ULL << (k.row * 6 + k.col); }
+
+// true when the user explicitly passed an option (defaults don't count)
+bool argPassed(const QStringList &args, const QString &longOpt,
+               const QString &shortOpt = {}) {
+    for (const QString &a : args)
+        if (a == longOpt || a.startsWith(longOpt + QLatin1Char('=')) ||
+            (!shortOpt.isEmpty() &&
+             (a == shortOpt || a.startsWith(shortOpt + QLatin1Char('=')))))
+            return true;
+    return false;
+}
+
+// ~/.config/split-keyboard-hud/config.json — read-only, all keys optional
+QJsonObject hudConfig() {
+    const QString path =
+        QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation) +
+        QStringLiteral("/split-keyboard-hud/config.json");
+    QFile f(path);
+    if (!f.open(QIODevice::ReadOnly)) return {};
+    return QJsonDocument::fromJson(f.readAll()).object();
+}
 
 } // namespace
 
@@ -44,6 +68,13 @@ int main(int argc, char **argv) {
     parser.addOption(QCommandLineOption(
         {QStringLiteral("m"), QStringLiteral("margin")},
         QStringLiteral("screen margin"), QStringLiteral("px"), QStringLiteral("18")));
+    parser.addOption(QCommandLineOption(
+        QStringLiteral("theme"),
+        QStringLiteral("accent theme (amber|cyan|green|pink|mono)"),
+        QStringLiteral("name"), QStringLiteral("amber")));
+    parser.addOption(QCommandLineOption(
+        QStringLiteral("opacity"),
+        QStringLiteral("panel opacity percent"), QStringLiteral("pct"), QStringLiteral("80")));
     parser.addOption(QCommandLineOption(
         QStringLiteral("vid"),
         QStringLiteral("keyboard USB VID (hex)"), QStringLiteral("hex"), QStringLiteral("feed")));
@@ -72,28 +103,46 @@ int main(int argc, char **argv) {
         return 1;
     }
 
+    // config.json < explicit CLI flags
+    const QJsonObject cfg = hudConfig();
+    const QStringList args = app.arguments();
+    qreal scale = cfg.value(QStringLiteral("scale")).toDouble(30);
+    if (argPassed(args, QStringLiteral("--scale"), QStringLiteral("-s")))
+        scale = parser.value(QStringLiteral("scale")).toDouble();
+    int margin = cfg.value(QStringLiteral("margin")).toInt(18);
+    if (argPassed(args, QStringLiteral("--margin"), QStringLiteral("-m")))
+        margin = parser.value(QStringLiteral("margin")).toInt();
+    QString theme = cfg.value(QStringLiteral("theme")).toString(QStringLiteral("amber"));
+    if (argPassed(args, QStringLiteral("--theme")))
+        theme = parser.value(QStringLiteral("theme"));
+    int opacity = cfg.value(QStringLiteral("opacity")).toInt(80);
+    if (argPassed(args, QStringLiteral("--opacity")))
+        opacity = parser.value(QStringLiteral("opacity")).toInt();
+    const bool interactive =
+        cfg.value(QStringLiteral("interactive")).toBool(false) ||
+        parser.isSet(QStringLiteral("interactive")) ||
+        parser.isSet(QStringLiteral("no-click-through"));
+    const bool watch = cfg.value(QStringLiteral("watch")).toBool(true) &&
+                       !parser.isSet(QStringLiteral("no-watch"));
+
     KeyboardView view(model);
-    const qreal scale = parser.value(QStringLiteral("scale")).toDouble();
     if (scale > 0) view.setUnitScale(scale);
+    view.setTheme(theme);
+    view.setPanelOpacity(opacity);
     view.setFixedSize(view.sizeHint());
     view.setWindowFlags(Qt::FramelessWindowHint | Qt::WindowStaysOnTopHint |
                         Qt::Tool | Qt::WindowDoesNotAcceptFocus);
-    if (!parser.isSet(QStringLiteral("interactive")) &&
-        !parser.isSet(QStringLiteral("no-click-through"))) {
-        view.setAttribute(Qt::WA_TransparentForMouseEvents);
-    }
+    if (!interactive) view.setAttribute(Qt::WA_TransparentForMouseEvents);
 
     // bottom-right placement
     const QScreen *screen = QGuiApplication::primaryScreen();
     const QRect avail = screen ? screen->availableGeometry() : QRect(0, 0, 1920, 1080);
-    const int margin = parser.value(QStringLiteral("margin")).toInt();
     view.show();
     view.move(avail.right() - view.width() - margin,
               avail.bottom() - view.height() - margin);
 
     // Regenerate layout.json when its sources (.vil / vial.json) change.
-    if (!parser.isSet(QStringLiteral("no-watch")) &&
-        !model.srcVil().isEmpty() && !model.srcGeom().isEmpty()) {
+    if (watch && !model.srcVil().isEmpty() && !model.srcGeom().isEmpty()) {
         const QString genPath = QDir::cleanPath(
             QFileInfo(layoutPath).dir().filePath(
                 QStringLiteral("../tools/generate_layout.py")));

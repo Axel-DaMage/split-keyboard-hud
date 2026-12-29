@@ -62,6 +62,13 @@ QVector<HidReader::Candidate> HidReader::discover() const {
     return out;
 }
 
+// Ask the firmware to report its current state immediately. The viz keymap
+// answers {0xA5,0x5A} polls with a full state report (see raw_hid_receive).
+static void sendPoll(int fd) {
+    const uint8_t poll[32] = {kMagic0, kMagic1};
+    (void)!write(fd, poll, sizeof(poll));
+}
+
 static bool parseReport(const QByteArray &buf, quint8 *seq, quint16 *layers, quint64 *keyBits) {
     // Locate magic at offset 0 or 1 (report-ID prefix tolerance).
     for (int off = 0; off <= 1; ++off) {
@@ -92,9 +99,11 @@ void HidReader::run() {
     }
 
     for (Candidate &c : cands) {
-        c.fd = open(c.node.toUtf8().constData(), O_RDONLY | O_NONBLOCK);
+        c.fd = open(c.node.toUtf8().constData(), O_RDWR | O_NONBLOCK);
         if (c.fd < 0) {
             emit status(QStringLiteral("cannot open %1: %2").arg(c.node, QString::fromUtf8(strerror(errno))), false);
+        } else if (c.raw) {
+            sendPoll(c.fd);
         }
     }
 
@@ -151,7 +160,8 @@ void HidReader::run() {
                 for (const Candidate &c : cands) if (c.raw) rawOnly.append(c);
                 if (!rawOnly.isEmpty()) cands = rawOnly;
                 for (Candidate &c : cands) {
-                    c.fd = open(c.node.toUtf8().constData(), O_RDONLY | O_NONBLOCK);
+                    c.fd = open(c.node.toUtf8().constData(), O_RDWR | O_NONBLOCK);
+                    if (c.fd >= 0 && c.raw) sendPoll(c.fd);
                 }
                 emit status(cands.isEmpty()
                                 ? QStringLiteral("keyboard not found")

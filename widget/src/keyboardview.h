@@ -2,6 +2,7 @@
 
 #include "layoutmodel.h"
 
+#include <QColor>
 #include <QElapsedTimer>
 #include <QHash>
 #include <QPointer>
@@ -21,6 +22,8 @@ public:
     void setConnected(bool connected);
     void setStatusText(const QString &text);
     void setUnitScale(qreal scale);
+    void setTheme(const QString &name);
+    void setPanelOpacity(int percent);
     void reload();
 
     QSize sizeHint() const override;
@@ -49,5 +52,9 @@ private:
     bool m_connected = false;
     QString m_status;
     qreal m_scale = 30.0;      // px per key unit
+    QColor m_accent{230, 184, 26};
+    QColor m_accentSoft{230, 184, 26, 90};
+    QColor m_subOnAccent{70, 55, 10};
+    QColor m_panelBg{18, 18, 24, 204};
     QElapsedTimer m_clock;
 };

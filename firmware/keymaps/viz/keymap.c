@@ -14,6 +14,7 @@
 #include QMK_KEYBOARD_H
 #include "quantum/raw_hid.h"
 #include "protocol/usb_descriptor.h"
+#include "via.h"
 
 #define VIZ_MAGIC 0xA5
 
@@ -68,11 +69,8 @@ static void viz_send_state(const uint8_t *keys, uint16_t layers) {
     raw_hid_send(data, RAW_EPSIZE);
 }
 
-void matrix_scan_user(void) {
-    // Only the USB master has the merged matrix (both hands) and raw HID.
-    if (!is_keyboard_master()) return;
-
-    uint8_t keys[VIZ_BITMAP_BYTES] = {0};
+static void viz_build_keys(uint8_t *keys) {
+    memset(keys, 0, VIZ_BITMAP_BYTES);
     for (uint8_t r = 0; r < MATRIX_ROWS; r++) {
         const matrix_row_t row = matrix_get_row(r);
         for (uint8_t c = 0; c < MATRIX_COLS; c++) {
@@ -82,6 +80,14 @@ void matrix_scan_user(void) {
             }
         }
     }
+}
+
+void matrix_scan_user(void) {
+    // Only the USB master has the merged matrix (both hands) and raw HID.
+    if (!is_keyboard_master()) return;
+
+    uint8_t keys[VIZ_BITMAP_BYTES];
+    viz_build_keys(keys);
 
     const uint16_t layers = (uint16_t)layer_state;
     if (layers != viz_last_layers || memcmp(keys, viz_last_keys, sizeof(keys)) != 0) {
@@ -89,4 +95,19 @@ void matrix_scan_user(void) {
         memcpy(viz_last_keys, keys, sizeof(keys));
         viz_send_state(keys, layers);
     }
+}
+
+// Host poll: the widget writes {0xA5,0x5A} on (re)connect to request the
+// current state immediately, instead of waiting for the next key change.
+// VIA owns raw_hid_receive(), so we hook its keyboard-level weak callback;
+// unhandled command ids are echoed back with id_unhandled (0xFF) which the
+// widget ignores (its magic check requires 0xA5 0x5A at offset 0).
+void raw_hid_receive_kb(uint8_t *data, uint8_t length) {
+    if (length >= 2 && data[0] == VIZ_MAGIC && data[1] == 0x5A &&
+        is_keyboard_master()) {
+        uint8_t keys[VIZ_BITMAP_BYTES];
+        viz_build_keys(keys);
+        viz_send_state(keys, (uint16_t)layer_state);
+    }
+    data[0] = id_unhandled;
 }

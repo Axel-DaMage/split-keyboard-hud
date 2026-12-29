@@ -61,13 +61,29 @@ cmake --build build -j$(nproc)
 ./build/split-keyboard-hud                      # live mode (auto-detects KB)
 ./build/split-keyboard-hud --demo               # synthetic input, no hardware
 ./build/split-keyboard-hud --scale 34 -m 24     # bigger keys / margin
+./build/split-keyboard-hud --theme cyan --opacity 60
 ./build/split-keyboard-hud --no-watch           # disable auto-regen
 ./build/split-keyboard-hud --interactive        # accept mouse input
 ```
 
 Options: `-l/--layout`, `-s/--scale` (px per key unit, default 30),
-`-m/--margin`, `--vid`/`--pid` (default `feed:0000`), `--demo`,
-`--interactive`, `--no-watch`.
+`-m/--margin`, `--theme` (`amber`|`cyan`|`green`|`pink`|`mono`),
+`--opacity` (panel %, default 80), `--vid`/`--pid` (default `feed:0000`),
+`--demo`, `--interactive`, `--no-watch`.
+
+### Configuration file
+
+Persistent settings live in `~/.config/split-keyboard-hud/config.json`
+(see `widget/config.example.json`). Explicit CLI flags override it:
+
+| key            | type   | default | meaning                              |
+|----------------|--------|---------|--------------------------------------|
+| `scale`        | number | 30      | pixels per key unit                  |
+| `margin`       | int    | 18      | screen-edge margin (px)              |
+| `opacity`      | int    | 80      | panel opacity, 40–100 %              |
+| `theme`        | string | amber   | accent color theme                   |
+| `interactive`  | bool   | false   | accept mouse input (else click-through) |
+| `watch`        | bool   | true    | auto-regen layout.json on .vil save  |
 
 ### Auto-update on keymap changes
 
@@ -127,7 +143,29 @@ uv pip install --python .venv/bin/python -r requirements.txt qmk
 Flashing is per-half (same `.uf2` for both): hold **BOOT**, plug USB, copy the
 `.uf2` to the `RPI-RP2` drive that appears, repeat for the other half. The half
 with USB becomes the master automatically (`is_keyboard_master()` =
-`usb_bus_detected()`), so one binary serves both.
+`usb_bus_detected()`), so one binary serves both. **Only the master half needs
+the flash for the HUD to work** — the slave's matrix reaches the master over
+the normal split serial link regardless of its keymap. Flash both halves anyway
+if you ever move the USB cable to the other side.
+
+#### Is flashing safe?
+
+Yes — verified against the vial-qmk/RP2040 sources:
+
+- **Cannot brick**: the UF2 bootloader is mask ROM. Worst case is a failed
+  copy → hold BOOT, replug, retry. There is no permanent failure mode.
+- **Keymap survives**: Vial stores your layout in QMK's emulated EEPROM, which
+  lives in the **last 8 KB of the 2 MB flash** (`WEAR_LEVELING_RP2040_FLASH_BASE
+  = PICO_FLASH_SIZE_BYTES - 8192`). The UF2 only writes the ~60 KB of blocks it
+  contains at the start of flash — the EEPROM region is never touched, and the
+  wear-leveling format is unchanged. If it ever did reset, re-importing
+  `layout/silakka54.vil` in Vial takes 30 s.
+- **Vial/VIA unaffected**: the reporter only *adds* a raw-HID interface
+  (usage page `0xFF60`) next to the normal keyboard + VIA interfaces.
+  `raw_hid_receive_kb()` intercepts only our poll magic `0xA5 0x5A`; every VIA
+  command id falls through to `id_unhandled` exactly as before.
+- **Typing unaffected**: the keymap is the stock Vial layout + a passive
+  observer; HID report descriptors for the keyboard interface are untouched.
 
 > The `viz` keymap is the stock Vial keymap + the reporter, so Vial/VIA keeps
 > working — you can still remap layers from the Vial app.
@@ -142,7 +180,9 @@ with USB becomes the master automatically (`is_keyboard_master()` =
 | 5–12  | key bitmap, bit = `row*6 + col`                |
 | 13–31 | zero                                           |
 
-Sent from `matrix_scan_user()` on the master only, only on change.
+Sent from `matrix_scan_user()` on the master only, on change **and** on host
+poll: the widget writes `{0xA5,0x5A}` when it (re)connects so the HUD is never
+stale while a key is held.
 
 ## Troubleshooting
 

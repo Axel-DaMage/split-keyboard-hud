@@ -273,6 +273,11 @@ def main():
                 continue
             layers = [parse_expr(layout[L][r][c], CURRENT_TAP_DANCES)
                       for L in range(n_layers)]
+            # Skip positions dead on every layer (KC_NO / -1 / TRNS): they can
+            # never emit a keycode, so drawing them would show ghost keycaps
+            # (e.g. the removed top row of the Silakka54).
+            if all(s["k"] in ("none", "absent", "trns") for s in layers):
+                continue
             key = {
                 "id": f"{r},{c}", "row": r, "col": c,
                 "x": pos["x"], "y": pos["y"], "w": pos["w"], "h": pos["h"],
@@ -286,12 +291,12 @@ def main():
                 key["anchor"] = "j"
             keys.append(key)
 
-    # sanity: every physical position should have a .vil cell
+    # sanity: live keys must all have geometry; dead cells are skipped by design
     vil_cells = {(k["row"], k["col"]) for k in keys}
     geom_cells = set(positions.keys())
-    if vil_cells != geom_cells:
-        print(f"warning: cell mismatch vil-only={sorted(vil_cells - geom_cells)} "
-              f"geom-only={sorted(geom_cells - vil_cells)}", file=sys.stderr)
+    if vil_cells - geom_cells:
+        print(f"warning: keys without geometry {sorted(vil_cells - geom_cells)}",
+              file=sys.stderr)
 
     out = {
         "name": "silakka54",

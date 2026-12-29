@@ -8,7 +8,6 @@
 
 namespace {
 
-const QColor kPanelBg(18, 18, 24, 205);
 const QColor kPanelBorder(255, 255, 255, 22);
 const QColor kKeyBg(40, 40, 50, 255);
 const QColor kKeyBorder(255, 255, 255, 20);
@@ -16,12 +15,9 @@ const QColor kKeyEmptyBg(26, 26, 32, 255);
 const QColor kKeyEmptyBorder(255, 255, 255, 10);
 const QColor kAnchorF(72, 54, 26, 255);        // warm amber home anchor
 const QColor kAnchorJ(30, 56, 72, 255);        // cool slate home anchor
-const QColor kAccent(230, 184, 26, 255);       // monkeytype-ish amber
-const QColor kAccentSoft(230, 184, 26, 90);
 const QColor kText(226, 226, 232, 255);
 const QColor kTextDim(140, 140, 155, 255);
 const QColor kTextOnAccent(30, 30, 36, 255);
-const QColor kSubOnAccent(70, 55, 10, 255);
 const QColor kOk(80, 200, 120, 255);
 const QColor kErr(220, 90, 90, 255);
 
@@ -89,6 +85,23 @@ void KeyboardView::setUnitScale(qreal scale) {
     updateGeometry();
 }
 
+void KeyboardView::setTheme(const QString &name) {
+    if (name == QLatin1String("cyan"))       m_accent = QColor(56, 189, 248);
+    else if (name == QLatin1String("green")) m_accent = QColor(74, 222, 128);
+    else if (name == QLatin1String("pink"))  m_accent = QColor(244, 114, 182);
+    else if (name == QLatin1String("mono"))  m_accent = QColor(200, 200, 210);
+    else                                     m_accent = QColor(230, 184, 26);
+    m_accentSoft = m_accent;
+    m_accentSoft.setAlpha(90);
+    m_subOnAccent = m_accent.darker(320);
+    update();
+}
+
+void KeyboardView::setPanelOpacity(int percent) {
+    m_panelBg = QColor(18, 18, 24, qBound(40, percent, 100) * 255 / 100);
+    update();
+}
+
 void KeyboardView::reload() {
     m_visuals.resize(m_layout.keys().size());
     rebuildSpecs();
@@ -147,7 +160,7 @@ void KeyboardView::paintEvent(QPaintEvent *) {
     const QRectF panel(0.5, 0.5, width() - 1, height() - 1);
     QPainterPath panelPath;
     panelPath.addRoundedRect(panel, 10, 10);
-    p.fillPath(panelPath, kPanelBg);
+    p.fillPath(panelPath, m_panelBg);
     p.setPen(QPen(kPanelBorder, 1));
     p.drawPath(panelPath);
 
@@ -174,7 +187,7 @@ void KeyboardView::paintEvent(QPaintEvent *) {
         for (const LayerInfo &li : m_layout.layers())
             if (li.id == topLayer) info = &li;
         layerText = QStringLiteral("L%1 %2").arg(topLayer).arg(info ? info->name : QString());
-        layerColor = kAccent;
+        layerColor = m_accent;
     } else {
         layerText = QStringLiteral("Base");
     }
@@ -215,10 +228,10 @@ void KeyboardView::paintEvent(QPaintEvent *) {
         if (intensity > 0.01) {
             const qreal t = intensity;
             fill = QColor::fromRgbF(
-                fill.redF() * (1 - t) + kAccent.redF() * t,
-                fill.greenF() * (1 - t) + kAccent.greenF() * t,
-                fill.blueF() * (1 - t) + kAccent.blueF() * t);
-            border = kAccentSoft;
+                fill.redF() * (1 - t) + m_accent.redF() * t,
+                fill.greenF() * (1 - t) + m_accent.greenF() * t,
+                fill.blueF() * (1 - t) + m_accent.blueF() * t);
+            border = m_accentSoft;
         }
 
         QPainterPath keyPath;
@@ -264,7 +277,7 @@ void KeyboardView::paintEvent(QPaintEvent *) {
 
         const bool onAccent = intensity > 0.5;
         const QColor textColor = onAccent ? kTextOnAccent : kText;
-        const QColor subCol = onAccent ? kSubOnAccent : (subAccent ? kAccent : kTextDim);
+        const QColor subCol = onAccent ? m_subOnAccent : (subAccent ? m_accent : kTextDim);
 
         // font sizing: fit width
         QFont f = font();
