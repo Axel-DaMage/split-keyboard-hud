@@ -1,0 +1,53 @@
+#pragma once
+
+#include "layoutmodel.h"
+
+#include <QElapsedTimer>
+#include <QHash>
+#include <QPointer>
+#include <QWidget>
+#include <QVector>
+
+// Frameless, translucent, always-on-top keyboard HUD.
+// Renders the Silakka54 layout and reacts to raw-HID reports:
+// pressed keys light up, held layers swap every key's label.
+class KeyboardView : public QWidget {
+    Q_OBJECT
+
+public:
+    explicit KeyboardView(const LayoutModel &layout, QWidget *parent = nullptr);
+
+    void setKeyboardState(quint16 layers, quint64 keyBits);
+    void setConnected(bool connected);
+    void setStatusText(const QString &text);
+    void setUnitScale(qreal scale);
+    void reload();
+
+    QSize sizeHint() const override;
+
+protected:
+    void paintEvent(QPaintEvent *event) override;
+
+private:
+    struct KeyVisual {
+        KeySpec spec;          // resolved for current layer mask
+        bool hasSpec = false;
+        bool pressed = false;
+        qreal fade = 0.0;      // release animation 0..1
+        qint64 fadeStart = 0;
+    };
+
+    void rebuildSpecs();
+    void tick();
+
+    const LayoutModel &m_layout;
+    QVector<KeyVisual> m_visuals;
+    quint16 m_layers = 0;
+    quint64 m_keyBits = 0;
+    quint16 m_prevLayers = 0;
+    quint64 m_prevKeyBits = 0;
+    bool m_connected = false;
+    QString m_status;
+    qreal m_scale = 30.0;      // px per key unit
+    QElapsedTimer m_clock;
+};

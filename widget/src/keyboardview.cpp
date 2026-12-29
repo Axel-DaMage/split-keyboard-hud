@@ -1,0 +1,305 @@
+#include "keyboardview.h"
+
+#include <QFontMetrics>
+#include <QGuiApplication>
+#include <QPainter>
+#include <QPainterPath>
+#include <QTimer>
+
+namespace {
+
+const QColor kPanelBg(18, 18, 24, 205);
+const QColor kPanelBorder(255, 255, 255, 22);
+const QColor kKeyBg(40, 40, 50, 255);
+const QColor kKeyBorder(255, 255, 255, 20);
+const QColor kKeyEmptyBg(26, 26, 32, 255);
+const QColor kKeyEmptyBorder(255, 255, 255, 10);
+const QColor kAnchorF(72, 54, 26, 255);        // warm amber home anchor
+const QColor kAnchorJ(30, 56, 72, 255);        // cool slate home anchor
+const QColor kAccent(230, 184, 26, 255);       // monkeytype-ish amber
+const QColor kAccentSoft(230, 184, 26, 90);
+const QColor kText(226, 226, 232, 255);
+const QColor kTextDim(140, 140, 155, 255);
+const QColor kTextOnAccent(30, 30, 36, 255);
+const QColor kSubOnAccent(70, 55, 10, 255);
+const QColor kOk(80, 200, 120, 255);
+const QColor kErr(220, 90, 90, 255);
+
+QString modGlyph(const QString &m) {
+    if (m == QLatin1String("LSFT") || m == QLatin1String("RSFT")) return QStringLiteral("⇧");
+    if (m == QLatin1String("LCTL") || m == QLatin1String("RCTL")) return QStringLiteral("⌃");
+    if (m == QLatin1String("LALT") || m == QLatin1String("RALT")) return QStringLiteral("⌥");
+    if (m == QLatin1String("LGUI") || m == QLatin1String("RGUI")) return QStringLiteral("TUX");
+    if (m == QLatin1String("LGui")) return QStringLiteral("TUX");
+    if (m == QLatin1String("LAlt")) return QStringLiteral("⌥");
+    if (m == QLatin1String("LCtrl")) return QStringLiteral("⌃");
+    if (m == QLatin1String("LShift")) return QStringLiteral("⇧");
+    if (m == QLatin1String("RAlt")) return QStringLiteral("⌥");
+    if (m == QLatin1String("RCtrl")) return QStringLiteral("⌃");
+    if (m == QLatin1String("RGui")) return QStringLiteral("TUX");
+    if (m == QLatin1String("RShift")) return QStringLiteral("⇧");
+    return m;
+}
+
+QString guiIcon(const QString &label) {
+    if (label == QLatin1String("LGui") || label == QLatin1String("RGui") ||
+        label == QLatin1String("LGUI") || label == QLatin1String("RGUI") ||
+        label == QLatin1String("GUI") ||
+        label == QLatin1String("LMeta") || label == QLatin1String("RMeta") ||
+        label == QLatin1String("Meta"))
+        return QStringLiteral("🐧");
+    return QString();
+}
+
+} // namespace
+
+KeyboardView::KeyboardView(const LayoutModel &layout, QWidget *parent)
+    : QWidget(parent), m_layout(layout) {
+    setAttribute(Qt::WA_TranslucentBackground);
+    setAttribute(Qt::WA_NoSystemBackground);
+    m_visuals.resize(m_layout.keys().size());
+    m_clock.start();
+    rebuildSpecs();
+
+    auto *timer = new QTimer(this);
+    connect(timer, &QTimer::timeout, this, &KeyboardView::tick);
+    timer->start(33);
+}
+
+QSize KeyboardView::sizeHint() const {
+    const QRectF b = m_layout.bounds();
+    const int w = int(b.width() * m_scale) + 16;
+    const int h = int(b.height() * m_scale) + 16 + 22; // padding + header
+    return {w, h};
+}
+
+void KeyboardView::setConnected(bool connected) {
+    m_connected = connected;
+    update();
+}
+
+void KeyboardView::setStatusText(const QString &text) {
+    m_status = text;
+    update();
+}
+
+void KeyboardView::setUnitScale(qreal scale) {
+    if (scale <= 0) return;
+    m_scale = scale;
+    updateGeometry();
+}
+
+void KeyboardView::reload() {
+    m_visuals.resize(m_layout.keys().size());
+    rebuildSpecs();
+    update();
+}
+
+void KeyboardView::setKeyboardState(quint16 layers, quint64 keyBits) {
+    const qint64 now = m_clock.elapsed();
+    const auto &keys = m_layout.keys();
+    for (int i = 0; i < keys.size(); ++i) {
+        const KeyCap &k = keys[i];
+        const bool pressed = (keyBits >> (k.row * 6 + k.col)) & 1ULL;
+        KeyVisual &v = m_visuals[i];
+        if (pressed && !v.pressed) {
+            v.fade = 1.0;
+            v.fadeStart = now;
+        } else if (!pressed && v.pressed) {
+            v.fade = 1.0;
+            v.fadeStart = now;
+        }
+        v.pressed = pressed;
+    }
+    m_prevLayers = m_layers;
+    m_prevKeyBits = m_keyBits;
+    m_layers = layers;
+    m_keyBits = keyBits;
+    if (m_layers != m_prevLayers) rebuildSpecs();
+    update();
+}
+
+void KeyboardView::rebuildSpecs() {
+    const auto &keys = m_layout.keys();
+    for (int i = 0; i < keys.size(); ++i) {
+        KeyVisual &v = m_visuals[i];
+        v.hasSpec = m_layout.effectiveSpec(keys[i], m_layers, &v.spec);
+    }
+}
+
+void KeyboardView::tick() {
+    const qint64 now = m_clock.elapsed();
+    bool animating = false;
+    for (KeyVisual &v : m_visuals) {
+        if (!v.pressed && v.fade > 0.0) {
+            // ~140 ms release fade
+            v.fade = qMax(0.0, 1.0 - qreal(now - v.fadeStart) / 140.0);
+            animating = true;
+        }
+    }
+    if (animating) update();
+}
+
+void KeyboardView::paintEvent(QPaintEvent *) {
+    QPainter p(this);
+    p.setRenderHint(QPainter::Antialiasing);
+
+    const QRectF panel(0.5, 0.5, width() - 1, height() - 1);
+    QPainterPath panelPath;
+    panelPath.addRoundedRect(panel, 10, 10);
+    p.fillPath(panelPath, kPanelBg);
+    p.setPen(QPen(kPanelBorder, 1));
+    p.drawPath(panelPath);
+
+    // ---- header -----------------------------------------------------------
+    const int headerH = 20;
+    p.save();
+    p.setClipRect(QRectF(panel.left() + 6, panel.top() + 1,
+                         panel.width() - 12, headerH + 4));
+
+    // connection dot
+    p.setBrush(m_connected ? kOk : kErr);
+    p.setPen(Qt::NoPen);
+    p.drawEllipse(QPointF(14, headerH / 2.0 + 2), 3, 3);
+
+    // active layer label (right side)
+    QString layerText;
+    QColor layerColor = kTextDim;
+    int topLayer = -1;
+    for (int l = m_layout.layerCount() - 1; l >= 0; --l) {
+        if (m_layers & (1u << l)) { topLayer = l; break; }
+    }
+    if (topLayer > 0) {
+        const LayerInfo *info = nullptr;
+        for (const LayerInfo &li : m_layout.layers())
+            if (li.id == topLayer) info = &li;
+        layerText = QStringLiteral("L%1 %2").arg(topLayer).arg(info ? info->name : QString());
+        layerColor = kAccent;
+    } else {
+        layerText = QStringLiteral("Base");
+    }
+    if (!m_connected && !m_status.isEmpty()) layerText = m_status;
+
+    QFont hdrFont = font();
+    hdrFont.setPixelSize(10);
+    hdrFont.setBold(true);
+    p.setFont(hdrFont);
+    p.setPen(layerColor);
+    p.drawText(QRectF(width() - 110, 2, 104, headerH), Qt::AlignRight | Qt::AlignVCenter,
+               layerText);
+    p.restore();
+
+    // ---- keys -------------------------------------------------------------
+    const QRectF b = m_layout.bounds();
+    const qreal ox = 8.0 - b.left() * m_scale;
+    const qreal oy = headerH + 4.0 - b.top() * m_scale;
+    const qreal gap = 1.2;
+
+    const auto &keys = m_layout.keys();
+    for (int i = 0; i < keys.size(); ++i) {
+        const KeyCap &k = keys[i];
+        const KeyVisual &v = m_visuals[i];
+        const qreal intensity = v.pressed ? 1.0 : v.fade;
+
+        QRectF r(k.rect.x() * m_scale + ox, k.rect.y() * m_scale + oy,
+                 k.rect.width() * m_scale, k.rect.height() * m_scale);
+        r.adjust(gap, gap, -gap, -gap);
+
+        const bool empty = !v.hasSpec;
+        QColor fill = empty ? kKeyEmptyBg : kKeyBg;
+        QColor border = empty ? kKeyEmptyBorder : kKeyBorder;
+        if (!empty) {
+            if (k.anchor == QLatin1String("f")) fill = kAnchorF;
+            else if (k.anchor == QLatin1String("j")) fill = kAnchorJ;
+        }
+        if (intensity > 0.01) {
+            const qreal t = intensity;
+            fill = QColor::fromRgbF(
+                fill.redF() * (1 - t) + kAccent.redF() * t,
+                fill.greenF() * (1 - t) + kAccent.greenF() * t,
+                fill.blueF() * (1 - t) + kAccent.blueF() * t);
+            border = kAccentSoft;
+        }
+
+        QPainterPath keyPath;
+        keyPath.addRoundedRect(r, 4, 4);
+        p.fillPath(keyPath, fill);
+        p.setPen(QPen(border, 1));
+        p.drawPath(keyPath);
+
+        if (empty) continue;
+
+        // resolve display strings
+        QString main, sub;
+        QColor subColor = kTextDim;
+        bool subAccent = false;
+        bool mainIsIcon = false;
+        const KeySpec &s = v.spec;
+        if (s.kind == QLatin1String("key") || s.kind == QLatin1String("raw")) {
+            const QString icon = guiIcon(s.label);
+            main = icon.isEmpty() ? s.label : icon;
+            mainIsIcon = !icon.isEmpty();
+        } else if (s.kind == QLatin1String("modtap")) {
+            main = s.tap;
+            QStringList g;
+            for (const QString &m : s.mods) g << modGlyph(m);
+            sub = g.join(QLatin1Char(' '));
+        } else if (s.kind == QLatin1String("layertap")) {
+            main = s.tap;
+            sub = QStringLiteral("L%1").arg(s.layer);
+            subAccent = s.layer >= 0 && (m_layers & (1u << s.layer));
+        } else if (s.kind == QLatin1String("td")) {
+            if (!s.tdSlots.isEmpty()) main = s.tdSlots.first();
+            if (s.tdSlots.size() > 1) sub = modGlyph(s.tdSlots.at(1));
+        } else if (s.kind == QLatin1String("osm")) {
+            QStringList g;
+            for (const QString &m : s.mods) g << modGlyph(m);
+            main = g.join(QLatin1Char(' '));
+            sub = QStringLiteral("1-shot");
+        } else if (s.kind == QLatin1String("to")) {
+            main = QStringLiteral("TO");
+            sub = QString::number(s.layer);
+        }
+        if (main.isEmpty()) continue;
+
+        const bool onAccent = intensity > 0.5;
+        const QColor textColor = onAccent ? kTextOnAccent : kText;
+        const QColor subCol = onAccent ? kSubOnAccent : (subAccent ? kAccent : kTextDim);
+
+        // font sizing: fit width
+        QFont f = font();
+        f.setBold(true);
+        if (mainIsIcon)
+            f.setFamilies({QStringLiteral("Noto Color Emoji"),
+                           QStringLiteral("Sans Serif")});
+        const qreal maxMainPx = qMin(r.width() * 0.42, r.height() * 0.52);
+        qreal px = maxMainPx;
+        QFontMetrics fm(f);
+        while (px > 7) {
+            f.setPixelSize(qRound(px));
+            fm = QFontMetrics(f);
+            if (fm.horizontalAdvance(main) <= r.width() - 4) break;
+            px -= 1.0;
+        }
+        p.setFont(f);
+        p.setPen(textColor);
+
+        const qreal mainH = r.height() * (sub.isEmpty() ? 0.62 : 0.50);
+        QRectF mainRect = r;
+        mainRect.setHeight(mainH);
+        mainRect.translate(0, sub.isEmpty() ? r.height() * 0.19 : r.height() * 0.10);
+        p.drawText(mainRect, Qt::AlignCenter, main);
+
+        if (!sub.isEmpty()) {
+            QFont sf = font();
+            sf.setPixelSize(qMax(7, qRound(maxMainPx * 0.42)));
+            sf.setBold(false);
+            p.setFont(sf);
+            p.setPen(subCol);
+            QRectF subRect = r;
+            subRect.setTop(r.bottom() - r.height() * 0.30);
+            subRect.setHeight(r.height() * 0.26);
+            p.drawText(subRect, Qt::AlignCenter, sub);
+        }
+    }
+}
