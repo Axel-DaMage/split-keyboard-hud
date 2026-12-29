@@ -92,11 +92,21 @@ The widget watches the `.vil` and `vial.json` recorded inside `layout.json`
 then reloads in place. **In Vial, always "Save as" to
 `layout/silakka54.vil`** — that is the file being watched.
 
-### Closing it
+### Opening / closing it
 
-Click the **⌨** module at the far right of the ironbar top bar — it toggles the
-HUD (label shows `⌨ •` while running). The toggle script lives at
-`~/.config/ironbar/scripts/split_kb_hud.sh`.
+The HUD does **not** autostart. Launch it on demand any of these ways:
+
+- **rofi** (`SUPER+CTRL+RETURN` → type "keyboard hud") — desktop entry at
+  `~/.local/share/applications/split-keyboard-hud.desktop`
+- **`SUPER+CTRL+K`** or the **⌨** module at the far right of the ironbar top
+  bar — both toggle it (label shows `⌨ •` while running). Toggle script:
+  `~/.config/ironbar/scripts/split_kb_hud.sh`
+
+To make it autostart again, add to `hyprland.lua`:
+
+```lua
+hl.exec_cmd("/path/to/widget/build/split-keyboard-hud --layout /path/to/layout/layout.json")
+```
 
 ## Hyprland integration (already applied)
 

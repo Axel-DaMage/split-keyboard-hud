@@ -30,6 +30,12 @@ else
     echo "[ok] ironbar module already present"
 fi
 
+# --- 2b. app launcher entry (rofi drun etc.) ---------------------------------
+install -D -m 644 "$REPO_ROOT/deploy/applications/split-keyboard-hud.desktop" \
+    "$HOME/.local/share/applications/split-keyboard-hud.desktop"
+update-desktop-database "$HOME/.local/share/applications" 2>/dev/null || true
+echo "[ok] desktop entry -> ~/.local/share/applications/split-keyboard-hud.desktop"
+
 # --- 3. hyprland --------------------------------------------------------------
 LUA="$HOME/.config/hypr/hyprland.lua"
 if grep -q 'split-keyboard-hud' "$LUA"; then

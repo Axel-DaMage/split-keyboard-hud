@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Split Keyboard HUD
+Comment=Always-on-top overlay mirroring Silakka54 layers and key presses
+Exec=/home/d4mag3/Documents/Repos/split-keyboard/widget/build/split-keyboard-hud --layout /home/d4mag3/Documents/Repos/split-keyboard/layout/layout.json
+Icon=input-keyboard
+Terminal=false
+Categories=Utility;
+StartupNotify=false
