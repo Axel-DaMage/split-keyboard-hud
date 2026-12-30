@@ -21,22 +21,6 @@
   {
    "id": 3,
    "name": "Media/Nav"
-  },
-  {
-   "id": 4,
-   "name": "GUI Nav"
-  },
-  {
-   "id": 5,
-   "name": "Apps"
-  },
-  {
-   "id": 6,
-   "name": "Workspaces"
-  },
-  {
-   "id": 7,
-   "name": "Reset"
   }
  ],
  "keys": [
@@ -59,23 +43,6 @@
      "m": [
       "LSFT"
      ]
-    },
-    {
-     "k": "none"
-    },
-    {
-     "k": "none"
-    },
-    {
-     "k": "modtap",
-     "t": "Q",
-     "m": [
-      "LSFT",
-      "LGUI"
-     ]
-    },
-    {
-     "k": "none"
     },
     {
      "k": "none"
@@ -107,36 +74,11 @@
     },
     {
      "k": "key",
-     "l": "Num7"
+     "l": "F1"
     },
     {
      "k": "key",
      "l": "Bri-"
-    },
-    {
-     "k": "modtap",
-     "t": "Q",
-     "m": [
-      "LGUI"
-     ]
-    },
-    {
-     "k": "modtap",
-     "t": "F4",
-     "m": [
-      "LALT"
-     ]
-    },
-    {
-     "k": "modtap",
-     "t": "1",
-     "m": [
-      "LGUI"
-     ]
-    },
-    {
-     "k": "to",
-     "l": 0
     }
    ]
   },
@@ -162,32 +104,11 @@
     },
     {
      "k": "key",
-     "l": "Num8"
+     "l": "F2"
     },
     {
      "k": "key",
      "l": "Bri+"
-    },
-    {
-     "k": "modtap",
-     "t": "W",
-     "m": [
-      "LSFT",
-      "LGUI"
-     ]
-    },
-    {
-     "k": "none"
-    },
-    {
-     "k": "modtap",
-     "t": "2",
-     "m": [
-      "LGUI"
-     ]
-    },
-    {
-     "k": "none"
     }
    ]
   },
@@ -213,35 +134,11 @@
     },
     {
      "k": "key",
-     "l": "Num9"
+     "l": "F3"
     },
     {
      "k": "key",
      "l": "Vol-"
-    },
-    {
-     "k": "modtap",
-     "t": "E",
-     "m": [
-      "LGUI"
-     ]
-    },
-    {
-     "k": "modtap",
-     "t": "E",
-     "m": [
-      "LGUI"
-     ]
-    },
-    {
-     "k": "modtap",
-     "t": "3",
-     "m": [
-      "LGUI"
-     ]
-    },
-    {
-     "k": "none"
     }
    ]
   },
@@ -267,36 +164,11 @@
     },
     {
      "k": "key",
-     "l": "Num-"
+     "l": "F4"
     },
     {
      "k": "key",
      "l": "Vol+"
-    },
-    {
-     "k": "modtap",
-     "t": "R",
-     "m": [
-      "LSFT",
-      "LGUI"
-     ]
-    },
-    {
-     "k": "modtap",
-     "t": "R",
-     "m": [
-      "LGUI"
-     ]
-    },
-    {
-     "k": "modtap",
-     "t": "4",
-     "m": [
-      "LGUI"
-     ]
-    },
-    {
-     "k": "none"
     }
    ]
   },
@@ -322,35 +194,11 @@
     },
     {
      "k": "key",
-     "l": "Num*"
+     "l": "F5"
     },
     {
      "k": "key",
      "l": "Mute"
-    },
-    {
-     "k": "modtap",
-     "t": "T",
-     "m": [
-      "LGUI"
-     ]
-    },
-    {
-     "k": "modtap",
-     "t": "Tab",
-     "m": [
-      "LGUI"
-     ]
-    },
-    {
-     "k": "modtap",
-     "t": "5",
-     "m": [
-      "LGUI"
-     ]
-    },
-    {
-     "k": "none"
     }
    ]
   },
@@ -372,23 +220,6 @@
      "m": [
       "LCTL"
      ]
-    },
-    {
-     "k": "none"
-    },
-    {
-     "k": "none"
-    },
-    {
-     "k": "modtap",
-     "t": "Q",
-     "m": [
-      "LCTL",
-      "LGUI"
-     ]
-    },
-    {
-     "k": "none"
     },
     {
      "k": "none"
@@ -423,38 +254,11 @@
     },
     {
      "k": "key",
-     "l": "Num4"
+     "l": "F6"
     },
     {
      "k": "key",
      "l": "M-Prev"
-    },
-    {
-     "k": "modtap",
-     "t": "S",
-     "m": [
-      "LSFT",
-      "LGUI"
-     ]
-    },
-    {
-     "k": "modtap",
-     "t": "X",
-     "m": [
-      "LGUI"
-     ]
-    },
-    {
-     "k": "modtap",
-     "t": "1",
-     "m": [
-      "LSFT",
-      "LGUI"
-     ]
-    },
-    {
-     "k": "key",
-     "l": "Caps"
     }
    ]
   },
@@ -483,36 +287,11 @@
     },
     {
      "k": "key",
-     "l": "Num5"
+     "l": "F7"
     },
     {
      "k": "key",
      "l": "M-Play"
-    },
-    {
-     "k": "modtap",
-     "t": "S",
-     "m": [
-      "LGUI"
-     ]
-    },
-    {
-     "k": "modtap",
-     "t": "S",
-     "m": [
-      "LGUI"
-     ]
-    },
-    {
-     "k": "modtap",
-     "t": "2",
-     "m": [
-      "LSFT",
-      "LGUI"
-     ]
-    },
-    {
-     "k": "none"
     }
    ]
   },
@@ -541,37 +320,11 @@
     },
     {
      "k": "key",
-     "l": "Num6"
+     "l": "F8"
     },
     {
      "k": "key",
      "l": "M-Next"
-    },
-    {
-     "k": "modtap",
-     "t": "S",
-     "m": [
-      "LCTL",
-      "LGUI"
-     ]
-    },
-    {
-     "k": "modtap",
-     "t": "D",
-     "m": [
-      "LGUI"
-     ]
-    },
-    {
-     "k": "modtap",
-     "t": "3",
-     "m": [
-      "LSFT",
-      "LGUI"
-     ]
-    },
-    {
-     "k": "none"
     }
    ]
   },
@@ -598,32 +351,11 @@
     },
     {
      "k": "key",
-     "l": "Num+"
+     "l": "F9"
     },
     {
      "k": "key",
      "l": "WhUp"
-    },
-    {
-     "k": "modtap",
-     "t": "F",
-     "m": [
-      "LGUI"
-     ]
-    },
-    {
-     "k": "none"
-    },
-    {
-     "k": "modtap",
-     "t": "4",
-     "m": [
-      "LSFT",
-      "LGUI"
-     ]
-    },
-    {
-     "k": "none"
     }
    ],
    "anchor": "f"
@@ -647,33 +379,11 @@
     },
     {
      "k": "key",
-     "l": "Num/"
+     "l": "F10"
     },
     {
      "k": "key",
      "l": "WhDn"
-    },
-    {
-     "k": "modtap",
-     "t": "T",
-     "m": [
-      "LSFT",
-      "LGUI"
-     ]
-    },
-    {
-     "k": "none"
-    },
-    {
-     "k": "modtap",
-     "t": "5",
-     "m": [
-      "LSFT",
-      "LGUI"
-     ]
-    },
-    {
-     "k": "none"
     }
    ]
   },
@@ -699,32 +409,11 @@
     },
     {
      "k": "key",
-     "l": "Num1"
+     "l": "F11"
     },
     {
      "k": "key",
      "l": "Mouse1"
-    },
-    {
-     "k": "modtap",
-     "t": "Z",
-     "m": [
-      "LGUI"
-     ]
-    },
-    {
-     "k": "modtap",
-     "t": "F4",
-     "m": [
-      "LCTL",
-      "LGUI"
-     ]
-    },
-    {
-     "k": "none"
-    },
-    {
-     "k": "none"
     }
    ]
   },
@@ -750,33 +439,11 @@
     },
     {
      "k": "key",
-     "l": "Num2"
+     "l": "F12"
     },
     {
      "k": "key",
      "l": "Mouse2"
-    },
-    {
-     "k": "modtap",
-     "t": "A",
-     "m": [
-      "LSFT",
-      "LGUI"
-     ]
-    },
-    {
-     "k": "modtap",
-     "t": "Left",
-     "m": [
-      "LCTL",
-      "LGUI"
-     ]
-    },
-    {
-     "k": "none"
-    },
-    {
-     "k": "none"
     }
    ]
   },
@@ -802,28 +469,11 @@
     },
     {
      "k": "key",
-     "l": "Num3"
+     "l": "PrtSc"
     },
     {
      "k": "key",
      "l": "Mouse3"
-    },
-    {
-     "k": "none"
-    },
-    {
-     "k": "modtap",
-     "t": "Right",
-     "m": [
-      "LCTL",
-      "LGUI"
-     ]
-    },
-    {
-     "k": "none"
-    },
-    {
-     "k": "none"
     }
    ]
   },
@@ -848,32 +498,11 @@
      ]
     },
     {
-     "k": "key",
-     "l": "Num0"
+     "k": "none"
     },
     {
      "k": "key",
      "l": "WhLeft"
-    },
-    {
-     "k": "modtap",
-     "t": "V",
-     "m": [
-      "LGUI"
-     ]
-    },
-    {
-     "k": "modtap",
-     "t": "V",
-     "m": [
-      "LGUI"
-     ]
-    },
-    {
-     "k": "none"
-    },
-    {
-     "k": "none"
     }
    ]
   },
@@ -898,33 +527,11 @@
      ]
     },
     {
-     "k": "key",
-     "l": "Num="
+     "k": "none"
     },
     {
      "k": "key",
      "l": "WhRight"
-    },
-    {
-     "k": "modtap",
-     "t": "B",
-     "m": [
-      "LGUI"
-     ]
-    },
-    {
-     "k": "modtap",
-     "t": "S",
-     "m": [
-      "LSFT",
-      "LGUI"
-     ]
-    },
-    {
-     "k": "none"
-    },
-    {
-     "k": "none"
     }
    ]
   },
@@ -941,18 +548,6 @@
      "k": "layertap",
      "t": "Tab",
      "l": 1
-    },
-    {
-     "k": "trns"
-    },
-    {
-     "k": "trns"
-    },
-    {
-     "k": "trns"
-    },
-    {
-     "k": "trns"
     },
     {
      "k": "trns"
@@ -987,18 +582,6 @@
     },
     {
      "k": "trns"
-    },
-    {
-     "k": "trns"
-    },
-    {
-     "k": "trns"
-    },
-    {
-     "k": "trns"
-    },
-    {
-     "k": "trns"
     }
    ]
   },
@@ -1015,18 +598,6 @@
      "k": "layertap",
      "t": "Esc",
      "l": 3
-    },
-    {
-     "k": "trns"
-    },
-    {
-     "k": "trns"
-    },
-    {
-     "k": "trns"
-    },
-    {
-     "k": "trns"
     },
     {
      "k": "trns"
@@ -1053,28 +624,8 @@
      "l": "\\"
     },
     {
-     "k": "modtap",
-     "t": "6",
-     "m": [
-      "LSFT"
-     ]
-    },
-    {
-     "k": "none"
-    },
-    {
-     "k": "none"
-    },
-    {
-     "k": "modtap",
-     "t": "W",
-     "m": [
-      "LCTL",
-      "LGUI"
-     ]
-    },
-    {
-     "k": "none"
+     "k": "key",
+     "l": "`"
     },
     {
      "k": "none"
@@ -1098,39 +649,16 @@
      "l": "P"
     },
     {
-     "k": "modtap",
-     "t": "7",
-     "m": [
-      "LSFT"
-     ]
+     "k": "key",
+     "l": "="
     },
     {
      "k": "key",
-     "l": "F12"
+     "l": "Num*"
     },
     {
      "k": "key",
-     "l": "Home"
-    },
-    {
-     "k": "modtap",
-     "t": "P",
-     "m": [
-      "LGUI"
-     ]
-    },
-    {
-     "k": "none"
-    },
-    {
-     "k": "modtap",
-     "t": "6",
-     "m": [
-      "LGUI"
-     ]
-    },
-    {
-     "k": "none"
+     "l": "Ins"
     }
    ]
   },
@@ -1148,39 +676,16 @@
      "l": "O"
     },
     {
-     "k": "modtap",
-     "t": "8",
-     "m": [
-      "LSFT"
-     ]
+     "k": "key",
+     "l": "-"
     },
     {
      "k": "key",
-     "l": "F9"
+     "l": "Num-"
     },
     {
      "k": "key",
-     "l": "Up"
-    },
-    {
-     "k": "modtap",
-     "t": "O",
-     "m": [
-      "LGUI"
-     ]
-    },
-    {
-     "k": "none"
-    },
-    {
-     "k": "modtap",
-     "t": "7",
-     "m": [
-      "LGUI"
-     ]
-    },
-    {
-     "k": "none"
+     "l": "End"
     }
    ]
   },
@@ -1198,40 +703,19 @@
      "l": "I"
     },
     {
-     "k": "key",
-     "l": "-"
-    },
-    {
-     "k": "key",
-     "l": "F8"
-    },
-    {
-     "k": "key",
-     "l": "End"
-    },
-    {
-     "k": "modtap",
-     "t": "I",
-     "m": [
-      "LGUI"
-     ]
-    },
-    {
-     "k": "modtap",
-     "t": "I",
-     "m": [
-      "LGUI"
-     ]
-    },
-    {
      "k": "modtap",
      "t": "8",
      "m": [
-      "LGUI"
+      "LSFT"
      ]
     },
     {
-     "k": "none"
+     "k": "key",
+     "l": "Num9"
+    },
+    {
+     "k": "key",
+     "l": "PgUp"
     }
    ]
   },
@@ -1249,32 +733,19 @@
      "l": "U"
     },
     {
-     "k": "key",
-     "l": "="
-    },
-    {
-     "k": "key",
-     "l": "F7"
-    },
-    {
-     "k": "key",
-     "l": "PgUp"
-    },
-    {
-     "k": "none"
-    },
-    {
-     "k": "none"
-    },
-    {
      "k": "modtap",
-     "t": "9",
+     "t": "7",
      "m": [
-      "LGUI"
+      "LSFT"
      ]
     },
     {
-     "k": "none"
+     "k": "key",
+     "l": "Num8"
+    },
+    {
+     "k": "key",
+     "l": "PgDn"
     }
    ]
   },
@@ -1293,34 +764,18 @@
     },
     {
      "k": "modtap",
-     "t": "=",
+     "t": "6",
      "m": [
       "LSFT"
      ]
     },
     {
      "k": "key",
-     "l": "PrtSc"
+     "l": "Num7"
     },
     {
      "k": "key",
-     "l": "PgDn"
-    },
-    {
-     "k": "none"
-    },
-    {
-     "k": "none"
-    },
-    {
-     "k": "modtap",
-     "t": "0",
-     "m": [
-      "LGUI"
-     ]
-    },
-    {
-     "k": "none"
+     "l": "Home"
     }
    ]
   },
@@ -1338,25 +793,11 @@
      "l": "'"
     },
     {
-     "k": "key",
-     "l": "'"
-    },
-    {
-     "k": "none"
-    },
-    {
-     "k": "none"
-    },
-    {
      "k": "modtap",
-     "t": "K",
+     "t": "'",
      "m": [
-      "LSFT",
-      "LGUI"
+      "LSFT"
      ]
-    },
-    {
-     "k": "none"
     },
     {
      "k": "none"
@@ -1384,40 +825,16 @@
      "ms": 200
     },
     {
-     "k": "modtap",
-     "t": "'",
-     "m": [
-      "LSFT"
-     ]
+     "k": "key",
+     "l": "'"
     },
     {
      "k": "key",
-     "l": "F11"
+     "l": "Num/"
     },
     {
      "k": "key",
-     "l": "Left"
-    },
-    {
-     "k": "none"
-    },
-    {
-     "k": "modtap",
-     "t": "L",
-     "m": [
-      "LGUI"
-     ]
-    },
-    {
-     "k": "modtap",
-     "t": "6",
-     "m": [
-      "LSFT",
-      "LGUI"
-     ]
-    },
-    {
-     "k": "none"
+     "l": "Del"
     }
    ]
   },
@@ -1439,42 +856,19 @@
      "ms": 200
     },
     {
-     "k": "key",
-     "l": ";"
-    },
-    {
-     "k": "key",
-     "l": "F6"
-    },
-    {
-     "k": "key",
-     "l": "Down"
-    },
-    {
      "k": "modtap",
-     "t": "L",
+     "t": ";",
      "m": [
-      "LGUI"
+      "LSFT"
      ]
     },
     {
-     "k": "modtap",
-     "t": "Right",
-     "m": [
-      "LCTL",
-      "LGUI"
-     ]
+     "k": "key",
+     "l": "Num+"
     },
     {
-     "k": "modtap",
-     "t": "7",
-     "m": [
-      "LSFT",
-      "LGUI"
-     ]
-    },
-    {
-     "k": "none"
+     "k": "key",
+     "l": "MS_R"
     }
    ]
   },
@@ -1496,45 +890,16 @@
      "ms": 200
     },
     {
-     "k": "modtap",
-     "t": ";",
-     "m": [
-      "LSFT"
-     ]
+     "k": "key",
+     "l": ";"
     },
     {
      "k": "key",
-     "l": "F5"
+     "l": "Num6"
     },
     {
      "k": "key",
-     "l": "Right"
-    },
-    {
-     "k": "modtap",
-     "t": "K",
-     "m": [
-      "LGUI"
-     ]
-    },
-    {
-     "k": "modtap",
-     "t": "D",
-     "m": [
-      "LCTL",
-      "LGUI"
-     ]
-    },
-    {
-     "k": "modtap",
-     "t": "8",
-     "m": [
-      "LSFT",
-      "LGUI"
-     ]
-    },
-    {
-     "k": "none"
+     "l": "MS_U"
     }
    ]
   },
@@ -1556,42 +921,19 @@
      "ms": 200
     },
     {
-     "k": "key",
-     "l": ","
-    },
-    {
-     "k": "key",
-     "l": "F4"
-    },
-    {
-     "k": "key",
-     "l": "Ins"
-    },
-    {
      "k": "modtap",
-     "t": "J",
+     "t": "-",
      "m": [
-      "LGUI"
+      "LSFT"
      ]
     },
     {
-     "k": "modtap",
-     "t": "F4",
-     "m": [
-      "LCTL",
-      "LGUI"
-     ]
+     "k": "key",
+     "l": "Num5"
     },
     {
-     "k": "modtap",
-     "t": "9",
-     "m": [
-      "LSFT",
-      "LGUI"
-     ]
-    },
-    {
-     "k": "none"
+     "k": "key",
+     "l": "MS_D"
     }
    ],
    "anchor": "j"
@@ -1610,39 +952,40 @@
      "l": "H"
     },
     {
-     "k": "key",
-     "l": "."
-    },
-    {
-     "k": "key",
-     "l": "F3"
-    },
-    {
-     "k": "key",
-     "l": "Del"
-    },
-    {
      "k": "modtap",
-     "t": "H",
+     "t": "=",
      "m": [
-      "LGUI"
+      "LSFT"
      ]
     },
     {
-     "k": "modtap",
-     "t": "Left",
-     "m": [
-      "LCTL",
-      "LGUI"
-     ]
+     "k": "key",
+     "l": "Num4"
     },
     {
-     "k": "modtap",
-     "t": "0",
-     "m": [
-      "LSFT",
-      "LGUI"
-     ]
+     "k": "key",
+     "l": "MS_L"
+    }
+   ]
+  },
+  {
+   "id": "8,0",
+   "row": 8,
+   "col": 0,
+   "x": 12.25,
+   "y": 3.25,
+   "w": 1.0,
+   "h": 1.0,
+   "layers": [
+    {
+     "k": "none"
+    },
+    {
+     "k": "none"
+    },
+    {
+     "k": "key",
+     "l": "KP_DOT"
     },
     {
      "k": "none"
@@ -1664,30 +1007,14 @@
     },
     {
      "k": "modtap",
-     "t": ",",
+     "t": "/",
      "m": [
       "LSFT"
      ]
     },
     {
      "k": "key",
-     "l": "F10"
-    },
-    {
-     "k": "none"
-    },
-    {
-     "k": "none"
-    },
-    {
-     "k": "modtap",
-     "t": "Left",
-     "m": [
-      "LGUI"
-     ]
-    },
-    {
-     "k": "none"
+     "l": "Num="
     },
     {
      "k": "none"
@@ -1708,34 +1035,16 @@
      "l": "."
     },
     {
-     "k": "modtap",
-     "t": ".",
-     "m": [
-      "LSFT"
-     ]
+     "k": "key",
+     "l": "\\"
     },
     {
      "k": "key",
-     "l": "F2"
+     "l": "Num0"
     },
     {
-     "k": "none"
-    },
-    {
-     "k": "none"
-    },
-    {
-     "k": "modtap",
-     "t": "Down",
-     "m": [
-      "LGUI"
-     ]
-    },
-    {
-     "k": "none"
-    },
-    {
-     "k": "none"
+     "k": "key",
+     "l": "Right"
     }
    ]
   },
@@ -1758,26 +1067,11 @@
     },
     {
      "k": "key",
-     "l": "F1"
+     "l": "Num3"
     },
     {
-     "k": "none"
-    },
-    {
-     "k": "none"
-    },
-    {
-     "k": "modtap",
-     "t": "Up",
-     "m": [
-      "LGUI"
-     ]
-    },
-    {
-     "k": "none"
-    },
-    {
-     "k": "none"
+     "k": "key",
+     "l": "Up"
     }
    ]
   },
@@ -1795,37 +1089,16 @@
      "l": "M"
     },
     {
-     "k": "modtap",
-     "t": "/",
-     "m": [
-      "LSFT"
-     ]
+     "k": "key",
+     "l": "."
     },
     {
-     "k": "none"
+     "k": "key",
+     "l": "Num2"
     },
     {
-     "k": "none"
-    },
-    {
-     "k": "modtap",
-     "t": "M",
-     "m": [
-      "LGUI"
-     ]
-    },
-    {
-     "k": "modtap",
-     "t": "Right",
-     "m": [
-      "LGUI"
-     ]
-    },
-    {
-     "k": "none"
-    },
-    {
-     "k": "none"
+     "k": "key",
+     "l": "Down"
     }
    ]
   },
@@ -1844,29 +1117,15 @@
     },
     {
      "k": "key",
-     "l": "`"
+     "l": ","
     },
     {
-     "k": "none"
+     "k": "key",
+     "l": "Num1"
     },
     {
-     "k": "none"
-    },
-    {
-     "k": "none"
-    },
-    {
-     "k": "modtap",
-     "t": "M",
-     "m": [
-      "LGUI"
-     ]
-    },
-    {
-     "k": "none"
-    },
-    {
-     "k": "none"
+     "k": "key",
+     "l": "Left"
     }
    ]
   },
@@ -1880,33 +1139,11 @@
    "h": 1.0,
    "layers": [
     {
-     "k": "layertap",
-     "t": "Del",
-     "l": 6
+     "k": "raw",
+     "l": "0x464c"
     },
     {
      "k": "trns"
-    },
-    {
-     "k": "trns"
-    },
-    {
-     "k": "trns"
-    },
-    {
-     "k": "modtap",
-     "t": "Q",
-     "m": [
-      "LSFT",
-      "LGUI"
-     ]
-    },
-    {
-     "k": "modtap",
-     "t": "Tab",
-     "m": [
-      "LALT"
-     ]
     },
     {
      "k": "trns"
@@ -1926,32 +1163,11 @@
    "h": 1.0,
    "layers": [
     {
-     "k": "layertap",
-     "t": "Bksp",
-     "l": 5
+     "k": "raw",
+     "l": "0x452a"
     },
     {
      "k": "trns"
-    },
-    {
-     "k": "trns"
-    },
-    {
-     "k": "trns"
-    },
-    {
-     "k": "modtap",
-     "t": "Enter",
-     "m": [
-      "LGUI"
-     ]
-    },
-    {
-     "k": "modtap",
-     "t": "R",
-     "m": [
-      "LGUI"
-     ]
     },
     {
      "k": "trns"
@@ -1971,34 +1187,11 @@
    "h": 1.0,
    "layers": [
     {
-     "k": "layertap",
-     "t": "Enter",
-     "l": 4
+     "k": "raw",
+     "l": "0x4428"
     },
     {
      "k": "trns"
-    },
-    {
-     "k": "trns"
-    },
-    {
-     "k": "trns"
-    },
-    {
-     "k": "modtap",
-     "t": "Enter",
-     "m": [
-      "LCTL",
-      "LGUI"
-     ]
-    },
-    {
-     "k": "modtap",
-     "t": "S",
-     "m": [
-      "LSFT",
-      "LGUI"
-     ]
     },
     {
      "k": "trns"
