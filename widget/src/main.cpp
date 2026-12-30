@@ -70,7 +70,7 @@ int main(int argc, char **argv) {
         QStringLiteral("screen margin"), QStringLiteral("px"), QStringLiteral("18")));
     parser.addOption(QCommandLineOption(
         QStringLiteral("theme"),
-        QStringLiteral("accent theme (amber|cyan|green|pink|mono)"),
+        QStringLiteral("accent theme (amber|cyan|green|pink|mono|rgb)"),
         QStringLiteral("name"), QStringLiteral("amber")));
     parser.addOption(QCommandLineOption(
         QStringLiteral("opacity"),

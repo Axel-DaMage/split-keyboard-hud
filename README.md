@@ -69,7 +69,8 @@ cmake --build build -j$(nproc)
 ```
 
 Options: `-l/--layout`, `-s/--scale` (px per key unit, default 26),
-`-m/--margin`, `--theme` (`amber`|`cyan`|`green`|`pink`|`mono`),
+`-m/--margin`, `--theme` (`amber`|`cyan`|`green`|`pink`|`mono`|`rgb` —
+`rgb` cycles the accent hue while keys are held),
 `--opacity` (panel %, default 80), `--vid`/`--pid` (default `feed:0000`),
 `--demo`, `--interactive`, `--no-watch`.
 
@@ -101,8 +102,10 @@ The HUD does **not** autostart. Launch it on demand any of these ways:
 - **rofi** (`SUPER+CTRL+RETURN` → type "keyboard hud") — desktop entry at
   `~/.local/share/applications/split-keyboard-hud.desktop`
 - **`SUPER+CTRL+K`** or the **⌨** module at the far right of the ironbar top
-  bar — both toggle it (label shows `⌨ •` while running). Toggle script:
-  `~/.config/ironbar/scripts/split_kb_hud.sh`
+  bar — **left click** opens a rofi config menu (theme, opacity, scale,
+  toggle, regen layout); **right click** toggles it (label shows `⌨ •`
+  while running). Scripts: `~/.config/ironbar/scripts/split_kb_hud_menu.sh`
+  and `split_kb_hud.sh`
 
 To make it autostart again, add to `hyprland.lua`:
 

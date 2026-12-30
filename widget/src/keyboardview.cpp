@@ -5,6 +5,7 @@
 #include <QPainter>
 #include <QPainterPath>
 #include <QTimer>
+#include <QtMath>
 
 namespace {
 
@@ -13,13 +14,16 @@ const QColor kKeyBg(40, 40, 50, 255);
 const QColor kKeyBorder(255, 255, 255, 14);
 const QColor kKeyEmptyBg(26, 26, 32, 255);
 const QColor kKeyEmptyBorder(255, 255, 255, 6);
-const QColor kAnchorF(72, 54, 26, 255);        // warm amber home anchor
-const QColor kAnchorJ(30, 56, 72, 255);        // cool slate home anchor
+const QColor kAnchorHome(125, 205, 235, 255);      // celeste — F/J home anchors
 const QColor kText(226, 226, 232, 255);
 const QColor kTextDim(140, 140, 155, 255);
 const QColor kTextOnAccent(30, 30, 36, 255);
 const QColor kOk(80, 200, 120, 255);
 const QColor kErr(220, 90, 90, 255);
+
+constexpr qreal kPanelPad = 3.0;     // silhouette inflation around keycaps
+constexpr qreal kPanelMargin = 4.0;  // window edge → panel edge
+constexpr int kStatusH = 15;         // floating status line under the panel
 
 QString modGlyph(const QString &m) {
     if (m == QLatin1String("LSFT") || m == QLatin1String("RSFT")) return QStringLiteral("⇧");
@@ -56,6 +60,7 @@ KeyboardView::KeyboardView(const LayoutModel &layout, QWidget *parent)
     m_visuals.resize(m_layout.keys().size());
     m_clock.start();
     rebuildSpecs();
+    buildPanelPath();
 
     auto *timer = new QTimer(this);
     connect(timer, &QTimer::timeout, this, &KeyboardView::tick);
@@ -64,8 +69,9 @@ KeyboardView::KeyboardView(const LayoutModel &layout, QWidget *parent)
 
 QSize KeyboardView::sizeHint() const {
     const QRectF b = m_layout.bounds();
-    const int w = int(b.width() * m_scale) + 8;
-    const int h = int(b.height() * m_scale) + 8 + 20; // padding + header
+    const int w = int(b.width() * m_scale + 2 * (kPanelPad + kPanelMargin)) + 1;
+    const int h = int(b.height() * m_scale + 2 * (kPanelPad + kPanelMargin) +
+                      kStatusH) + 1;
     return {w, h};
 }
 
@@ -82,18 +88,38 @@ void KeyboardView::setStatusText(const QString &text) {
 void KeyboardView::setUnitScale(qreal scale) {
     if (scale <= 0) return;
     m_scale = scale;
+    buildPanelPath();
     updateGeometry();
 }
 
-void KeyboardView::setTheme(const QString &name) {
-    if (name == QLatin1String("cyan"))       m_accent = QColor(56, 189, 248);
-    else if (name == QLatin1String("green")) m_accent = QColor(74, 222, 128);
-    else if (name == QLatin1String("pink"))  m_accent = QColor(244, 114, 182);
-    else if (name == QLatin1String("mono"))  m_accent = QColor(200, 200, 210);
-    else                                     m_accent = QColor(230, 184, 26);
-    m_accentSoft = m_accent;
+void KeyboardView::applyAccent(const QColor &c) {
+    m_accent = c;
+    m_accentSoft = c;
     m_accentSoft.setAlpha(90);
-    m_subOnAccent = m_accent.darker(320);
+    m_subOnAccent = c.darker(320);
+}
+
+QColor KeyboardView::rgbAccent() const {
+    // full hue cycle every ~10 s
+    const qreal hue = std::fmod(m_clock.elapsed() / 10000.0, 1.0);
+    return QColor::fromHsvF(hue, 0.72, 0.95);
+}
+
+void KeyboardView::setTheme(const QString &name) {
+    m_rgb = (name == QLatin1String("rgb"));
+    if (m_rgb) {
+        applyAccent(rgbAccent());
+    } else if (name == QLatin1String("cyan")) {
+        applyAccent(QColor(56, 189, 248));
+    } else if (name == QLatin1String("green")) {
+        applyAccent(QColor(74, 222, 128));
+    } else if (name == QLatin1String("pink")) {
+        applyAccent(QColor(244, 114, 182));
+    } else if (name == QLatin1String("mono")) {
+        applyAccent(QColor(200, 200, 210));
+    } else {
+        applyAccent(QColor(230, 184, 26));
+    }
     update();
 }
 
@@ -105,7 +131,25 @@ void KeyboardView::setPanelOpacity(int percent) {
 void KeyboardView::reload() {
     m_visuals.resize(m_layout.keys().size());
     rebuildSpecs();
+    buildPanelPath();
     update();
+}
+
+void KeyboardView::buildPanelPath() {
+    // Union of every keycap rect inflated by kPanelPad → the panel border
+    // follows the actual keyboard silhouette (split gap, stagger, empty rows).
+    const QRectF b = m_layout.bounds();
+    const qreal ox = (kPanelMargin + kPanelPad) - b.left() * m_scale;
+    const qreal oy = (kPanelMargin + kPanelPad) - b.top() * m_scale;
+    m_panelPath = QPainterPath();
+    for (const KeyCap &k : m_layout.keys()) {
+        QRectF r(k.rect.x() * m_scale + ox, k.rect.y() * m_scale + oy,
+                 k.rect.width() * m_scale, k.rect.height() * m_scale);
+        r.adjust(-kPanelPad, -kPanelPad, kPanelPad, kPanelPad);
+        QPainterPath kr;
+        kr.addRoundedRect(r, 6, 6);
+        m_panelPath = m_panelPath.united(kr);
+    }
 }
 
 void KeyboardView::setKeyboardState(quint16 layers, quint64 keyBits) {
@@ -150,62 +194,27 @@ void KeyboardView::tick() {
             animating = true;
         }
     }
-    if (animating) update();
+    if (m_rgb) {
+        applyAccent(rgbAccent());
+        update();
+    } else if (animating) {
+        update();
+    }
 }
 
 void KeyboardView::paintEvent(QPaintEvent *) {
     QPainter p(this);
     p.setRenderHint(QPainter::Antialiasing);
 
-    const QRectF panel(0.5, 0.5, width() - 1, height() - 1);
-    QPainterPath panelPath;
-    panelPath.addRoundedRect(panel, 10, 10);
-    p.fillPath(panelPath, m_panelBg);
+    // keyboard-shaped panel silhouette (union of inflated keycaps)
+    p.fillPath(m_panelPath, m_panelBg);
     p.setPen(QPen(kPanelBorder, 1));
-    p.drawPath(panelPath);
-
-    // ---- header -----------------------------------------------------------
-    const int headerH = 20;
-    p.save();
-    p.setClipRect(QRectF(panel.left() + 6, panel.top() + 1,
-                         panel.width() - 12, headerH + 4));
-
-    // connection dot
-    p.setBrush(m_connected ? kOk : kErr);
-    p.setPen(Qt::NoPen);
-    p.drawEllipse(QPointF(14, headerH / 2.0 + 2), 3, 3);
-
-    // active layer label (right side)
-    QString layerText;
-    QColor layerColor = kTextDim;
-    int topLayer = -1;
-    for (int l = m_layout.layerCount() - 1; l >= 0; --l) {
-        if (m_layers & (1u << l)) { topLayer = l; break; }
-    }
-    if (topLayer > 0) {
-        const LayerInfo *info = nullptr;
-        for (const LayerInfo &li : m_layout.layers())
-            if (li.id == topLayer) info = &li;
-        layerText = QStringLiteral("L%1 %2").arg(topLayer).arg(info ? info->name : QString());
-        layerColor = m_accent;
-    } else {
-        layerText = QStringLiteral("Base");
-    }
-    if (!m_connected && !m_status.isEmpty()) layerText = m_status;
-
-    QFont hdrFont = font();
-    hdrFont.setPixelSize(10);
-    hdrFont.setBold(true);
-    p.setFont(hdrFont);
-    p.setPen(layerColor);
-    p.drawText(QRectF(width() - 110, 2, 104, headerH), Qt::AlignRight | Qt::AlignVCenter,
-               layerText);
-    p.restore();
+    p.drawPath(m_panelPath);
 
     // ---- keys -------------------------------------------------------------
     const QRectF b = m_layout.bounds();
-    const qreal ox = 4.0 - b.left() * m_scale;
-    const qreal oy = headerH + 2.0 - b.top() * m_scale;
+    const qreal ox = (kPanelMargin + kPanelPad) - b.left() * m_scale;
+    const qreal oy = (kPanelMargin + kPanelPad) - b.top() * m_scale;
     const qreal gap = 0.8;
 
     const auto &keys = m_layout.keys();
@@ -222,8 +231,8 @@ void KeyboardView::paintEvent(QPaintEvent *) {
         QColor fill = empty ? kKeyEmptyBg : kKeyBg;
         QColor border = empty ? kKeyEmptyBorder : kKeyBorder;
         if (!empty) {
-            if (k.anchor == QLatin1String("f")) fill = kAnchorF;
-            else if (k.anchor == QLatin1String("j")) fill = kAnchorJ;
+            if (k.anchor == QLatin1String("f") || k.anchor == QLatin1String("j"))
+                fill = kAnchorHome;
         }
         if (intensity > 0.01) {
             const qreal t = intensity;
@@ -315,4 +324,37 @@ void KeyboardView::paintEvent(QPaintEvent *) {
             p.drawText(subRect, Qt::AlignCenter, sub);
         }
     }
+
+    // ---- floating status line under the silhouette ------------------------
+    QString layerText;
+    QColor layerColor = kTextDim;
+    int topLayer = -1;
+    for (int l = m_layout.layerCount() - 1; l >= 0; --l) {
+        if (m_layers & (1u << l)) { topLayer = l; break; }
+    }
+    if (topLayer > 0) {
+        const LayerInfo *info = nullptr;
+        for (const LayerInfo &li : m_layout.layers())
+            if (li.id == topLayer) info = &li;
+        layerText = QStringLiteral("L%1 %2").arg(topLayer).arg(info ? info->name : QString());
+        layerColor = m_accent;
+    } else {
+        layerText = QStringLiteral("Base");
+    }
+    if (!m_connected && !m_status.isEmpty()) layerText = m_status;
+
+    QFont sf = font();
+    sf.setPixelSize(9);
+    sf.setBold(true);
+    p.setFont(sf);
+    const QFontMetrics fm(sf);
+    const qreal textW = fm.horizontalAdvance(layerText);
+    const qreal textY = (kPanelMargin + kPanelPad) + b.height() * m_scale + 2;
+    const qreal dotX = width() - kPanelMargin - textW - 11;
+    p.setBrush(m_connected ? kOk : kErr);
+    p.setPen(Qt::NoPen);
+    p.drawEllipse(QPointF(dotX, textY + kStatusH / 2.0), 2.5, 2.5);
+    p.setPen(layerColor);
+    p.drawText(QRectF(0, textY, width() - kPanelMargin - 13, kStatusH),
+               Qt::AlignRight | Qt::AlignVCenter, layerText);
 }

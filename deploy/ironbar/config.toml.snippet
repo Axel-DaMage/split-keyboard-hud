@@ -1,6 +1,7 @@
 # ironbar module — append to ~/.config/ironbar/config.toml
 # Shows a keyboard glyph; "•" suffix while the HUD process is alive.
-# Left click toggles via deploy/ironbar/split_kb_hud.sh.
+# Left click opens the config menu (deploy/ironbar/split_kb_hud_menu.sh),
+# right click toggles the HUD via deploy/ironbar/split_kb_hud.sh.
 
 [[end]]
 type = "script"
@@ -8,5 +9,6 @@ name = "split-kb-hud"
 cmd = "pgrep -x split-keyboard- >/dev/null && echo '⌨ •' || echo '⌨'"
 mode = "poll"
 interval = 2000
-tooltip = "Split keyboard HUD — clic para abrir/cerrar"
-on_click_left = "bash ~/.config/ironbar/scripts/split_kb_hud.sh"
+tooltip = "Split keyboard HUD — clic izq: configurar · clic der: on/off"
+on_click_left = "bash ~/.config/ironbar/scripts/split_kb_hud_menu.sh"
+on_click_right = "bash ~/.config/ironbar/scripts/split_kb_hud.sh"

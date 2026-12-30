@@ -5,6 +5,7 @@
 #include <QColor>
 #include <QElapsedTimer>
 #include <QHash>
+#include <QPainterPath>
 #include <QPointer>
 #include <QWidget>
 #include <QVector>
@@ -41,6 +42,9 @@ private:
     };
 
     void rebuildSpecs();
+    void buildPanelPath();
+    void applyAccent(const QColor &c);
+    QColor rgbAccent() const;
     void tick();
 
     const LayoutModel &m_layout;
@@ -52,6 +56,8 @@ private:
     bool m_connected = false;
     QString m_status;
     qreal m_scale = 30.0;      // px per key unit
+    QPainterPath m_panelPath;  // keyboard-shaped silhouette (union of keycaps)
+    bool m_rgb = false;        // animated RGB accent theme
     QColor m_accent{230, 184, 26};
     QColor m_accentSoft{230, 184, 26, 90};
     QColor m_subOnAccent{70, 55, 10};
