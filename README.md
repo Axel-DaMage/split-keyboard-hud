@@ -68,7 +68,7 @@ cmake --build build -j$(nproc)
 ./build/split-keyboard-hud --interactive        # accept mouse input
 ```
 
-Options: `-l/--layout`, `-s/--scale` (px per key unit, default 30),
+Options: `-l/--layout`, `-s/--scale` (px per key unit, default 26),
 `-m/--margin`, `--theme` (`amber`|`cyan`|`green`|`pink`|`mono`),
 `--opacity` (panel %, default 80), `--vid`/`--pid` (default `feed:0000`),
 `--demo`, `--interactive`, `--no-watch`.
@@ -80,7 +80,7 @@ Persistent settings live in `~/.config/split-keyboard-hud/config.json`
 
 | key            | type   | default | meaning                              |
 |----------------|--------|---------|--------------------------------------|
-| `scale`        | number | 30      | pixels per key unit                  |
+| `scale`        | number | 26      | pixels per key unit                  |
 | `margin`       | int    | 18      | screen-edge margin (px)              |
 | `opacity`      | int    | 80      | panel opacity, 40–100 %              |
 | `theme`        | string | amber   | accent color theme                   |

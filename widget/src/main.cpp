@@ -64,7 +64,7 @@ int main(int argc, char **argv) {
         QStringLiteral(SPLIT_KB_LAYOUT_PATH)));
     parser.addOption(QCommandLineOption(
         {QStringLiteral("s"), QStringLiteral("scale")},
-        QStringLiteral("pixels per key unit"), QStringLiteral("px"), QStringLiteral("30")));
+        QStringLiteral("pixels per key unit"), QStringLiteral("px"), QStringLiteral("26")));
     parser.addOption(QCommandLineOption(
         {QStringLiteral("m"), QStringLiteral("margin")},
         QStringLiteral("screen margin"), QStringLiteral("px"), QStringLiteral("18")));
@@ -106,7 +106,7 @@ int main(int argc, char **argv) {
     // config.json < explicit CLI flags
     const QJsonObject cfg = hudConfig();
     const QStringList args = app.arguments();
-    qreal scale = cfg.value(QStringLiteral("scale")).toDouble(30);
+    qreal scale = cfg.value(QStringLiteral("scale")).toDouble(26);
     if (argPassed(args, QStringLiteral("--scale"), QStringLiteral("-s")))
         scale = parser.value(QStringLiteral("scale")).toDouble();
     int margin = cfg.value(QStringLiteral("margin")).toInt(18);

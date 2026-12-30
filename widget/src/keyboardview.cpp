@@ -8,11 +8,11 @@
 
 namespace {
 
-const QColor kPanelBorder(255, 255, 255, 22);
+const QColor kPanelBorder(255, 255, 255, 10);
 const QColor kKeyBg(40, 40, 50, 255);
-const QColor kKeyBorder(255, 255, 255, 20);
+const QColor kKeyBorder(255, 255, 255, 14);
 const QColor kKeyEmptyBg(26, 26, 32, 255);
-const QColor kKeyEmptyBorder(255, 255, 255, 10);
+const QColor kKeyEmptyBorder(255, 255, 255, 6);
 const QColor kAnchorF(72, 54, 26, 255);        // warm amber home anchor
 const QColor kAnchorJ(30, 56, 72, 255);        // cool slate home anchor
 const QColor kText(226, 226, 232, 255);
@@ -64,8 +64,8 @@ KeyboardView::KeyboardView(const LayoutModel &layout, QWidget *parent)
 
 QSize KeyboardView::sizeHint() const {
     const QRectF b = m_layout.bounds();
-    const int w = int(b.width() * m_scale) + 16;
-    const int h = int(b.height() * m_scale) + 16 + 22; // padding + header
+    const int w = int(b.width() * m_scale) + 8;
+    const int h = int(b.height() * m_scale) + 8 + 20; // padding + header
     return {w, h};
 }
 
@@ -204,9 +204,9 @@ void KeyboardView::paintEvent(QPaintEvent *) {
 
     // ---- keys -------------------------------------------------------------
     const QRectF b = m_layout.bounds();
-    const qreal ox = 8.0 - b.left() * m_scale;
-    const qreal oy = headerH + 4.0 - b.top() * m_scale;
-    const qreal gap = 1.2;
+    const qreal ox = 4.0 - b.left() * m_scale;
+    const qreal oy = headerH + 2.0 - b.top() * m_scale;
+    const qreal gap = 0.8;
 
     const auto &keys = m_layout.keys();
     for (int i = 0; i < keys.size(); ++i) {
