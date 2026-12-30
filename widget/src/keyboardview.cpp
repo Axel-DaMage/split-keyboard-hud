@@ -9,17 +9,65 @@
 
 namespace {
 
-const QColor kPanelBorder(255, 255, 255, 10);
-const QColor kKeyBg(40, 40, 50, 255);
-const QColor kKeyBorder(72, 72, 94, 170);      // same slate family as kKeyBg
-const QColor kKeyEmptyBg(26, 26, 32, 255);
-const QColor kKeyEmptyBorder(52, 52, 68, 120);
 const QColor kAnchorHome(92, 160, 195, 255);   // deep celeste — F/J anchors
 const QColor kText(226, 226, 232, 255);
 const QColor kTextDim(140, 140, 155, 255);
 const QColor kTextOnAccent(30, 30, 36, 255);
 const QColor kOk(80, 200, 120, 255);
 const QColor kErr(220, 90, 90, 255);
+
+// Per-theme palettes: dark surfaces tinted toward the accent hue so the
+// whole HUD restyles, not just the pressed-key flash.
+HudPalette paletteFor(const QString &name) {
+    if (name == QLatin1String("cyan")) {
+        return {QColor(56, 189, 248),   // accent
+                QColor(33, 48, 60),     // keyBg
+                QColor(58, 108, 134, 170),
+                QColor(22, 32, 40),     // emptyBg
+                QColor(46, 84, 104, 120),
+                QColor(15, 22, 28)};    // panelBg
+    }
+    if (name == QLatin1String("green")) {
+        return {QColor(74, 222, 128),
+                QColor(32, 50, 40),
+                QColor(56, 110, 86, 170),
+                QColor(21, 33, 27),
+                QColor(44, 86, 66, 120),
+                QColor(14, 21, 17)};
+    }
+    if (name == QLatin1String("pink")) {
+        return {QColor(244, 114, 182),
+                QColor(52, 38, 50),
+                QColor(112, 74, 102, 170),
+                QColor(34, 25, 33),
+                QColor(80, 54, 74, 120),
+                QColor(24, 17, 22)};
+    }
+    if (name == QLatin1String("mono")) {
+        return {QColor(200, 200, 210),
+                QColor(42, 42, 50),
+                QColor(86, 86, 102, 170),
+                QColor(27, 27, 34),
+                QColor(58, 58, 74, 120),
+                QColor(19, 19, 24)};
+    }
+    if (name == QLatin1String("rgb")) {
+        // neutral surfaces; the accent animates across the spectrum
+        return {QColor(230, 184, 26),
+                QColor(40, 40, 50),
+                QColor(72, 72, 94, 170),
+                QColor(26, 26, 32),
+                QColor(52, 52, 68, 120),
+                QColor(16, 16, 22)};
+    }
+    // amber (default)
+    return {QColor(230, 184, 26),
+            QColor(48, 42, 34),
+            QColor(108, 90, 62, 170),
+            QColor(31, 27, 22),
+            QColor(78, 66, 46, 120),
+            QColor(28, 24, 19)};
+}
 
 constexpr qreal kPanelPad = 3.0;     // silhouette inflation around keycaps
 constexpr qreal kPanelMargin = 4.0;  // window edge → panel edge
@@ -59,6 +107,8 @@ KeyboardView::KeyboardView(const LayoutModel &layout, QWidget *parent)
     setAttribute(Qt::WA_NoSystemBackground);
     m_visuals.resize(m_layout.keys().size());
     m_clock.start();
+    m_palette = paletteFor(QStringLiteral("amber"));
+    applyPanelBg();
     rebuildSpecs();
     buildPanelPath();
 
@@ -107,24 +157,21 @@ QColor KeyboardView::rgbAccent() const {
 
 void KeyboardView::setTheme(const QString &name) {
     m_rgb = (name == QLatin1String("rgb"));
-    if (m_rgb) {
-        applyAccent(rgbAccent());
-    } else if (name == QLatin1String("cyan")) {
-        applyAccent(QColor(56, 189, 248));
-    } else if (name == QLatin1String("green")) {
-        applyAccent(QColor(74, 222, 128));
-    } else if (name == QLatin1String("pink")) {
-        applyAccent(QColor(244, 114, 182));
-    } else if (name == QLatin1String("mono")) {
-        applyAccent(QColor(200, 200, 210));
-    } else {
-        applyAccent(QColor(230, 184, 26));
-    }
+    m_palette = paletteFor(name);
+    applyAccent(m_rgb ? rgbAccent() : m_palette.accent);
+    applyPanelBg();
     update();
 }
 
+void KeyboardView::applyPanelBg() {
+    const QColor &base = m_palette.panelBg;
+    m_panelBg = QColor(base.red(), base.green(), base.blue(),
+                       qBound(40, m_opacityPct, 100) * 255 / 100);
+}
+
 void KeyboardView::setPanelOpacity(int percent) {
-    m_panelBg = QColor(18, 18, 24, qBound(40, percent, 100) * 255 / 100);
+    m_opacityPct = qBound(40, percent, 100);
+    applyPanelBg();
     update();
 }
 
@@ -228,8 +275,8 @@ void KeyboardView::paintEvent(QPaintEvent *) {
         r.adjust(gap, gap, -gap, -gap);
 
         const bool empty = !v.hasSpec;
-        QColor fill = empty ? kKeyEmptyBg : kKeyBg;
-        QColor border = empty ? kKeyEmptyBorder : kKeyBorder;
+        QColor fill = empty ? m_palette.emptyBg : m_palette.keyBg;
+        QColor border = empty ? m_palette.emptyBorder : m_palette.keyBorder;
         if (!empty) {
             if (k.anchor == QLatin1String("f") || k.anchor == QLatin1String("j"))
                 fill = kAnchorHome;
