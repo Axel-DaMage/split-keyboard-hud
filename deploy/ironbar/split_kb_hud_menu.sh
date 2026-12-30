@@ -49,7 +49,7 @@ PY
     restart_hud
 }
 
-choice=$(rofi -dmenu -i -p "Split Keyboard HUD" -theme-str 'window {border: 2px solid #e6b81a;}' <<'EOF'
+choice=$(rofi -dmenu -i -p "Split Keyboard HUD" <<'EOF'
 theme → amber
 theme → cyan
 theme → green
@@ -78,6 +78,7 @@ EOF
 case "$choice" in
     toggle*)     toggle_hud ;;
     regenerate*) touch "$VIL" ;;   # .vil watcher re-runs the generator
+    ─*)          exit 0 ;;          # separator line
     *)
         key="${choice%% →*}"
         val="$(echo "${choice##*→}" | xargs)"
