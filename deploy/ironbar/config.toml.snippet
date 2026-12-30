@@ -21,6 +21,7 @@ on_click = "popup:toggle"
 [[end.popup]]
 type = "box"
 orientation = "vertical"
+class = "split-kb-hud-menu"
 
 [[end.popup.widgets]]
 type = "label"
@@ -73,8 +74,12 @@ on_click = "!bash ~/.config/ironbar/scripts/split_kb_hud.sh"
 # Optional style.css rules — bar module + popup (light theme):
 #   #split-kb-hud { margin: 0 6px; color: #4400ff; }
 #   #split-kb-hud label { color: #4400ff; }
-#   .popup-split-kb-hud { background-color: #fff; padding: 8px 10px;
-#                          border-radius: 8px; color: #1a1a1a; }
-#   .popup-split-kb-hud button { color: #4400ff; padding: 4px 12px;
-#                                 border-radius: 6px; }
-#   .popup-split-kb-hud button:hover { background-color: #f0e6ff; }
+#   .popup.split-kb-hud-menu, .split-kb-hud-menu {
+#       background-color: #fff; padding: 8px 10px;
+#       border-radius: 8px; color: #1a1a1a; }
+#   .split-kb-hud-menu label { color: #1a1a1a; padding: 2px 6px; }
+#   .split-kb-hud-menu button { color: #4400ff; padding: 4px 12px;
+#                                border-radius: 6px; margin: 1px 0; }
+#   .split-kb-hud-menu button:hover { background-color: #f0e6ff;
+#                                      color: #1a1a1a; }
+# NOTE: GTK CSS has no !important — use specificity instead.

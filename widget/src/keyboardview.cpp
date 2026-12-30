@@ -327,7 +327,7 @@ void KeyboardView::paintEvent(QPaintEvent *) {
 
     // ---- floating status line under the silhouette ------------------------
     QString layerText;
-    QColor layerColor = kTextDim;
+    QColor layerColor = m_accent;
     int topLayer = -1;
     for (int l = m_layout.layerCount() - 1; l >= 0; --l) {
         if (m_layers & (1u << l)) { topLayer = l; break; }
