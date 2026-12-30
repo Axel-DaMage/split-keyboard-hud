@@ -11,10 +11,10 @@ namespace {
 
 const QColor kPanelBorder(255, 255, 255, 10);
 const QColor kKeyBg(40, 40, 50, 255);
-const QColor kKeyBorder(255, 255, 255, 14);
+const QColor kKeyBorder(72, 72, 94, 170);      // same slate family as kKeyBg
 const QColor kKeyEmptyBg(26, 26, 32, 255);
-const QColor kKeyEmptyBorder(255, 255, 255, 6);
-const QColor kAnchorHome(125, 205, 235, 255);      // celeste — F/J home anchors
+const QColor kKeyEmptyBorder(52, 52, 68, 120);
+const QColor kAnchorHome(92, 160, 195, 255);   // deep celeste — F/J anchors
 const QColor kText(226, 226, 232, 255);
 const QColor kTextDim(140, 140, 155, 255);
 const QColor kTextOnAccent(30, 30, 36, 255);
@@ -246,7 +246,7 @@ void KeyboardView::paintEvent(QPaintEvent *) {
         QPainterPath keyPath;
         keyPath.addRoundedRect(r, 4, 4);
         p.fillPath(keyPath, fill);
-        p.setPen(QPen(border, 1));
+        p.setPen(QPen(border, 0.6));
         p.drawPath(keyPath);
 
         if (empty) continue;
