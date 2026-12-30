@@ -89,7 +89,10 @@ void matrix_scan_user(void) {
     uint8_t keys[VIZ_BITMAP_BYTES];
     viz_build_keys(keys);
 
-    const uint16_t layers = (uint16_t)layer_state;
+    // layer_state = momentary layers only; the base/default layer lives in
+    // default_layer_state. QMK resolves keys with layer_state | default_layer_state,
+    // so the HUD must see the union (e.g. TO()/layer-lock keys move the default).
+    const uint16_t layers = (uint16_t)(layer_state | default_layer_state);
     if (layers != viz_last_layers || memcmp(keys, viz_last_keys, sizeof(keys)) != 0) {
         viz_last_layers = layers;
         memcpy(viz_last_keys, keys, sizeof(keys));
@@ -107,7 +110,7 @@ void raw_hid_receive_kb(uint8_t *data, uint8_t length) {
         is_keyboard_master()) {
         uint8_t keys[VIZ_BITMAP_BYTES];
         viz_build_keys(keys);
-        viz_send_state(keys, (uint16_t)layer_state);
+        viz_send_state(keys, (uint16_t)(layer_state | default_layer_state));
     }
     data[0] = id_unhandled;
 }
