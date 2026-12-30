@@ -1,75 +1,80 @@
 # ironbar module — append to ~/.config/ironbar/config.toml
-# Shows a keyboard glyph; "•" suffix while the HUD process is alive.
-# Left click opens the built-in settings dialog (live preview);
-# right click toggles the HUD via deploy/ironbar/split_kb_hud.sh.
-# Optional style.css rules for spacing/color:
-#   #split-kb-hud { margin: 0 6px; color: #4400ff; }
-#   #split-kb-hud label { color: #4400ff; }
+# Custom module: bar shows a ⌨ button; left click toggles the popup below.
+# Popup = vertical numbered list; theme buttons send IPC commands to the
+# running HUD → live preview. Right click on the module toggles the HUD
+# via deploy/ironbar/split_kb_hud.sh.
 # After editing config.toml run: ironbar reload
 
 [[end]]
-type = "script"
+type = "custom"
 name = "split-kb-hud"
-cmd = "pgrep -x split-keyboard- >/dev/null && echo '⌨ •' || echo '⌨'"
-mode = "poll"
-interval = 2000
+class = "split-kb-hud"
 tooltip = "Split keyboard HUD — clic: temas · clic der: on/off"
 on_click_right = "bash ~/.config/ironbar/scripts/split_kb_hud.sh"
 
-# Left click opens this popup (script modules auto-open popup on click).
-# Theme buttons send IPC commands to the running HUD → live preview.
+[[end.bar]]
+type = "button"
+name = "split-kb-hud-btn"
+label = "⌨"
+on_click = "popup:toggle"
+
 [[end.popup]]
 type = "box"
 orientation = "vertical"
 
 [[end.popup.widgets]]
 type = "label"
-label = "Theme"
+label = "Split Keyboard HUD"
 
 [[end.popup.widgets]]
-type = "box"
-orientation = "horizontal"
-
-[[end.popup.widgets.widgets]]
 type = "button"
-label = "amber"
+label = "1. amber"
 on_click = "!bash ~/.config/ironbar/scripts/split_kb_hud_ipc.sh theme amber"
 
-[[end.popup.widgets.widgets]]
+[[end.popup.widgets]]
 type = "button"
-label = "cyan"
+label = "2. cyan"
 on_click = "!bash ~/.config/ironbar/scripts/split_kb_hud_ipc.sh theme cyan"
 
-[[end.popup.widgets.widgets]]
+[[end.popup.widgets]]
 type = "button"
-label = "green"
+label = "3. green"
 on_click = "!bash ~/.config/ironbar/scripts/split_kb_hud_ipc.sh theme green"
 
-[[end.popup.widgets.widgets]]
+[[end.popup.widgets]]
 type = "button"
-label = "pink"
+label = "4. pink"
 on_click = "!bash ~/.config/ironbar/scripts/split_kb_hud_ipc.sh theme pink"
 
-[[end.popup.widgets.widgets]]
+[[end.popup.widgets]]
 type = "button"
-label = "mono"
+label = "5. mono"
 on_click = "!bash ~/.config/ironbar/scripts/split_kb_hud_ipc.sh theme mono"
 
-[[end.popup.widgets.widgets]]
+[[end.popup.widgets]]
 type = "button"
-label = "rgb"
+label = "6. rgb"
 on_click = "!bash ~/.config/ironbar/scripts/split_kb_hud_ipc.sh theme rgb"
 
 [[end.popup.widgets]]
-type = "box"
-orientation = "horizontal"
+type = "label"
+label = "──────────"
 
-[[end.popup.widgets.widgets]]
+[[end.popup.widgets]]
 type = "button"
-label = "regen"
+label = "7. regenerate layout"
 on_click = "!bash ~/.config/ironbar/scripts/split_kb_hud_ipc.sh regen"
 
-[[end.popup.widgets.widgets]]
+[[end.popup.widgets]]
 type = "button"
-label = "on/off"
+label = "8. toggle on/off"
 on_click = "!bash ~/.config/ironbar/scripts/split_kb_hud.sh"
+
+# Optional style.css rules — bar module + popup (light theme):
+#   #split-kb-hud { margin: 0 6px; color: #4400ff; }
+#   #split-kb-hud label { color: #4400ff; }
+#   .popup-split-kb-hud { background-color: #fff; padding: 8px 10px;
+#                          border-radius: 8px; color: #1a1a1a; }
+#   .popup-split-kb-hud button { color: #4400ff; padding: 4px 12px;
+#                                 border-radius: 6px; }
+#   .popup-split-kb-hud button:hover { background-color: #f0e6ff; }

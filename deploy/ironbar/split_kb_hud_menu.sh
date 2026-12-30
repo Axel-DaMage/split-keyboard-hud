@@ -1,7 +1,6 @@
 #!/usr/bin/env bash
 # Config menu for split-keyboard-hud — opened from the ironbar keyboard icon.
 # Left click on the module runs this; right click toggles the HUD on/off.
-# Requires: rofi, python3
 
 HUD_BIN="/home/d4mag3/Documents/Repos/split-keyboard/widget/build/split-keyboard-hud"
 LAYOUT="/home/d4mag3/Documents/Repos/split-keyboard/layout/layout.json"
