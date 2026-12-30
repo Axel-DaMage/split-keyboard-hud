@@ -102,9 +102,10 @@ The HUD does **not** autostart. Launch it on demand any of these ways:
 - **rofi** (`SUPER+CTRL+RETURN` → type "keyboard hud") — desktop entry at
   `~/.local/share/applications/split-keyboard-hud.desktop`
 - **`SUPER+CTRL+K`** or the **⌨** module at the far right of the ironbar top
-  bar — **left click** opens the settings dialog (live theme preview);
-  **right click** toggles it (label shows `⌨ •` while running). Toggle
-  script: `~/.config/ironbar/scripts/split_kb_hud.sh`
+  bar — **left click** opens a popup with theme buttons (live preview via
+  IPC); **right click** toggles it (label shows `⌨ •` while running).
+  Toggle script: `~/.config/ironbar/scripts/split_kb_hud.sh`, IPC helper:
+  `split_kb_hud_ipc.sh <cmd>` (`theme|opacity|scale|regen`)
 
 To make it autostart again, add an `exec-once` line to your Hyprland config
 (e.g. `~/.config/hypr/conf/autostart.conf`):

@@ -13,6 +13,63 @@ name = "split-kb-hud"
 cmd = "pgrep -x split-keyboard- >/dev/null && echo '⌨ •' || echo '⌨'"
 mode = "poll"
 interval = 2000
-tooltip = "Split keyboard HUD — clic izq: ajustes · clic der: on/off"
-on_click_left = "/path/to/widget/build/split-keyboard-hud --settings"
+tooltip = "Split keyboard HUD — clic: temas · clic der: on/off"
 on_click_right = "bash ~/.config/ironbar/scripts/split_kb_hud.sh"
+
+# Left click opens this popup (script modules auto-open popup on click).
+# Theme buttons send IPC commands to the running HUD → live preview.
+[[end.popup]]
+type = "box"
+orientation = "vertical"
+
+[[end.popup.widgets]]
+type = "label"
+label = "Theme"
+
+[[end.popup.widgets]]
+type = "box"
+orientation = "horizontal"
+
+[[end.popup.widgets.widgets]]
+type = "button"
+label = "amber"
+on_click = "!bash ~/.config/ironbar/scripts/split_kb_hud_ipc.sh theme amber"
+
+[[end.popup.widgets.widgets]]
+type = "button"
+label = "cyan"
+on_click = "!bash ~/.config/ironbar/scripts/split_kb_hud_ipc.sh theme cyan"
+
+[[end.popup.widgets.widgets]]
+type = "button"
+label = "green"
+on_click = "!bash ~/.config/ironbar/scripts/split_kb_hud_ipc.sh theme green"
+
+[[end.popup.widgets.widgets]]
+type = "button"
+label = "pink"
+on_click = "!bash ~/.config/ironbar/scripts/split_kb_hud_ipc.sh theme pink"
+
+[[end.popup.widgets.widgets]]
+type = "button"
+label = "mono"
+on_click = "!bash ~/.config/ironbar/scripts/split_kb_hud_ipc.sh theme mono"
+
+[[end.popup.widgets.widgets]]
+type = "button"
+label = "rgb"
+on_click = "!bash ~/.config/ironbar/scripts/split_kb_hud_ipc.sh theme rgb"
+
+[[end.popup.widgets]]
+type = "box"
+orientation = "horizontal"
+
+[[end.popup.widgets.widgets]]
+type = "button"
+label = "regen"
+on_click = "!bash ~/.config/ironbar/scripts/split_kb_hud_ipc.sh regen"
+
+[[end.popup.widgets.widgets]]
+type = "button"
+label = "on/off"
+on_click = "!bash ~/.config/ironbar/scripts/split_kb_hud.sh"
