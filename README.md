@@ -102,32 +102,45 @@ The HUD does **not** autostart. Launch it on demand any of these ways:
 - **rofi** (`SUPER+CTRL+RETURN` → type "keyboard hud") — desktop entry at
   `~/.local/share/applications/split-keyboard-hud.desktop`
 - **`SUPER+CTRL+K`** or the **⌨** module at the far right of the ironbar top
-  bar — **left click** opens a rofi config menu (theme, opacity, scale,
-  toggle, regen layout); **right click** toggles it (label shows `⌨ •`
-  while running). Scripts: `~/.config/ironbar/scripts/split_kb_hud_menu.sh`
-  and `split_kb_hud.sh`
+  bar — **left click** opens the settings dialog (live theme preview);
+  **right click** toggles it (label shows `⌨ •` while running). Toggle
+  script: `~/.config/ironbar/scripts/split_kb_hud.sh`
 
-To make it autostart again, add to `hyprland.lua`:
+To make it autostart again, add an `exec-once` line to your Hyprland config
+(e.g. `~/.config/hypr/conf/autostart.conf`):
 
-```lua
-hl.exec_cmd("/path/to/widget/build/split-keyboard-hud --layout /path/to/layout/layout.json")
+```ini
+exec-once = /path/to/widget/build/split-keyboard-hud --layout /path/to/layout/layout.json
 ```
 
-## Hyprland integration (already applied)
+## Hyprland integration
 
-`~/.config/hypr/hyprland.lua` contains:
+Window rules live in `~/.config/hypr/conf/windowrules.conf` (see
+`deploy/hyprland/windowrules.conf.snippet`). The HUD rule matches by
+**title** — not class — so the settings dialog (same class) escapes the
+click-through props:
 
-```lua
-hl.window_rule({ name = "split-keyboard-hud",
-    match = { class = "^split-keyboard-hud$" },
-    float = true, pin = true, no_focus = true, no_initial_focus = true,
-    no_follow_mouse = true, no_anim = true, no_shadow = true,
-    move = "monitor_w-window_w-18 monitor_h-window_h-18" })
+```ini
+windowrule = match:title ^split-keyboard-hud( .*)?$, float on
+windowrule = match:title ^split-keyboard-hud( .*)?$, pin on
+windowrule = match:title ^split-keyboard-hud( .*)?$, no_focus on
+windowrule = match:title ^split-keyboard-hud( .*)?$, no_initial_focus on
+windowrule = match:title ^split-keyboard-hud-settings( .*)?$, float on
+windowrule = match:title ^split-keyboard-hud-settings( .*)?$, center on
 ```
 
 `float` renders it above tiled windows, `pin` keeps it on every workspace,
-`no_focus`/`no_follow_mouse` + `WA_TransparentForMouseEvents` make it
-click-through. `move` anchors it bottom-right (18 px margin, any scale).
+`no_focus` + `WA_TransparentForMouseEvents` make it click-through. Bottom-
+right placement (18 px margin, any scale) is done in-app via `placeView()`.
+
+## Settings dialog
+
+`--settings` opens a small settings window with **live preview** — theme
+swatches, opacity and key-size sliders apply instantly and persist to
+`config.json`. The app is single-instance (QLocalServer IPC): a second
+launch forwards `settings`/`theme <name>`/`opacity <n>`/`scale <n>`/`regen`
+commands to the running instance. The ironbar ⌨ **left click** launches
+`--settings`; **right click** toggles the HUD.
 
 ## Firmware
 

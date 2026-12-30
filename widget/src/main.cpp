@@ -1,6 +1,7 @@
 #include "hidreader.h"
 #include "keyboardview.h"
 #include "layoutmodel.h"
+#include "settingsdialog.h"
 
 #include <QApplication>
 #include <QCommandLineParser>
@@ -12,6 +13,8 @@
 #include <QGuiApplication>
 #include <QJsonDocument>
 #include <QJsonObject>
+#include <QLocalServer>
+#include <QLocalSocket>
 #include <QProcess>
 #include <QRandomGenerator>
 #include <QScreen>
@@ -39,13 +42,24 @@ bool argPassed(const QStringList &args, const QString &longOpt,
 }
 
 // ~/.config/split-keyboard-hud/config.json — read-only, all keys optional
+QString hudConfigPath() {
+    return QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation) +
+           QStringLiteral("/split-keyboard-hud/config.json");
+}
+
 QJsonObject hudConfig() {
-    const QString path =
-        QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation) +
-        QStringLiteral("/split-keyboard-hud/config.json");
-    QFile f(path);
+    QFile f(hudConfigPath());
     if (!f.open(QIODevice::ReadOnly)) return {};
     return QJsonDocument::fromJson(f.readAll()).object();
+}
+
+// merge one key into config.json (preserves unknown keys)
+void saveHudSetting(const QString &key, const QJsonValue &val) {
+    QJsonObject cfg = hudConfig();
+    cfg[key] = val;
+    QFile f(hudConfigPath());
+    if (!f.open(QIODevice::WriteOnly | QIODevice::Truncate)) return;
+    f.write(QJsonDocument(cfg).toJson(QJsonDocument::Indented));
 }
 
 } // namespace
@@ -93,7 +107,35 @@ int main(int argc, char **argv) {
     parser.addOption(QCommandLineOption(
         QStringLiteral("no-watch"),
         QStringLiteral("disable layout auto-regeneration on source changes")));
+    parser.addOption(QCommandLineOption(
+        QStringLiteral("settings"),
+        QStringLiteral("open the settings dialog (live preview)")));
     parser.process(app);
+
+    // Single instance: a second launch forwards its intent over IPC and exits.
+    // A stale socket file (killed instance) is cleaned and retried once.
+    const QString ipcName = QStringLiteral("split-keyboard-hud");
+    QLocalServer ipc;
+    bool primary = ipc.listen(ipcName);
+    if (!primary) {
+        QLocalSocket probe;
+        probe.connectToServer(ipcName);
+        const bool alive = probe.waitForConnected(300);
+        probe.disconnectFromServer();
+        if (alive) {
+            QLocalSocket sock;
+            sock.connectToServer(ipcName);
+            if (sock.waitForConnected(400)) {
+                sock.write(parser.isSet(QStringLiteral("settings"))
+                               ? "settings\n" : "ping\n");
+                sock.flush();
+                sock.waitForBytesWritten(300);
+            }
+            return 0;
+        }
+        QLocalServer::removeServer(ipcName);
+        primary = ipc.listen(ipcName);
+    }
 
     const QString layoutPath = parser.value(QStringLiteral("layout"));
     LayoutModel model;
@@ -130,18 +172,22 @@ int main(int argc, char **argv) {
     view.setTheme(theme);
     view.setPanelOpacity(opacity);
     view.setFixedSize(view.sizeHint());
+    view.setWindowTitle(QStringLiteral("split-keyboard-hud"));
     view.setWindowFlags(Qt::FramelessWindowHint | Qt::WindowStaysOnTopHint |
                         Qt::Tool | Qt::WindowDoesNotAcceptFocus);
     if (!interactive) view.setAttribute(Qt::WA_TransparentForMouseEvents);
 
-    // bottom-right placement
     const QScreen *screen = QGuiApplication::primaryScreen();
     const QRect avail = screen ? screen->availableGeometry() : QRect(0, 0, 1920, 1080);
+    auto placeView = [&]() {
+        view.move(avail.right() - view.width() - margin,
+                  avail.bottom() - view.height() - margin);
+    };
     view.show();
-    view.move(avail.right() - view.width() - margin,
-              avail.bottom() - view.height() - margin);
+    placeView();
 
     // Regenerate layout.json when its sources (.vil / vial.json) change.
+    QTimer *regenDebounce = nullptr;
     if (watch && !model.srcVil().isEmpty() && !model.srcGeom().isEmpty()) {
         const QString genPath = QDir::cleanPath(
             QFileInfo(layoutPath).dir().filePath(
@@ -151,6 +197,7 @@ int main(int argc, char **argv) {
         auto *debounce = new QTimer(&app);
         debounce->setSingleShot(true);
         debounce->setInterval(400);
+        regenDebounce = debounce;
         bool regenRunning = false;
 
         QObject::connect(watcher, &QFileSystemWatcher::fileChanged, debounce,
@@ -182,6 +229,82 @@ int main(int argc, char **argv) {
                          QStringLiteral("--geometry"), model.srcGeom(),
                          QStringLiteral("--output"), layoutPath});
         });
+    }
+
+    // ---- settings dialog + IPC -------------------------------------------
+    SettingsDialog *dlg = nullptr;
+    auto applyTheme = [&](const QString &name) {
+        view.setTheme(name);
+        theme = name;
+        saveHudSetting(QStringLiteral("theme"), name);
+        if (dlg) dlg->selectTheme(name);
+    };
+    auto applyOpacity = [&](int v) {
+        view.setPanelOpacity(v);
+        opacity = v;
+        saveHudSetting(QStringLiteral("opacity"), v);
+        if (dlg) dlg->setOpacityValue(v);
+    };
+    auto applyScale = [&](int v) {
+        view.setUnitScale(qreal(v));
+        view.setFixedSize(view.sizeHint());
+        placeView();
+        scale = qreal(v);
+        saveHudSetting(QStringLiteral("scale"), v);
+        if (dlg) dlg->setScaleValue(v);
+    };
+    auto ensureDialog = [&]() -> SettingsDialog * {
+        if (!dlg) {
+            dlg = new SettingsDialog(nullptr);
+            dlg->selectTheme(theme);
+            dlg->setOpacityValue(opacity);
+            dlg->setScaleValue(qRound(scale));
+            const QSize hint = dlg->sizeHint();
+            dlg->move(avail.center().x() - hint.width() / 2,
+                      avail.center().y() - hint.height() / 2);
+            QObject::connect(dlg, &SettingsDialog::themePicked, &app, applyTheme);
+            QObject::connect(dlg, &SettingsDialog::opacityPicked, &app, applyOpacity);
+            QObject::connect(dlg, &SettingsDialog::scalePicked, &app, applyScale);
+            QObject::connect(dlg, &SettingsDialog::regenRequested, &app, [&]() {
+                if (regenDebounce) regenDebounce->start();
+                dlg->setStatusTip(QStringLiteral("regenerating…"));
+            });
+        }
+        return dlg;
+    };
+
+    QObject::connect(&ipc, &QLocalServer::newConnection, &app, [&]() {
+        while (auto *sock = ipc.nextPendingConnection()) {
+            QObject::connect(sock, &QLocalSocket::readyRead, &app,
+                             [&, sock]() {
+                const QString line =
+                    QString::fromUtf8(sock->readLine()).trimmed();
+                const QStringList parts = line.split(QLatin1Char(' '));
+                const QString cmd = parts.value(0);
+                if (cmd == QLatin1String("settings")) {
+                    auto *d = ensureDialog();
+                    d->show();
+                    d->raise();
+                    d->activateWindow();
+                } else if (cmd == QLatin1String("theme") && parts.size() > 1) {
+                    applyTheme(parts.at(1));
+                } else if (cmd == QLatin1String("opacity") && parts.size() > 1) {
+                    applyOpacity(parts.at(1).toInt());
+                } else if (cmd == QLatin1String("scale") && parts.size() > 1) {
+                    applyScale(parts.at(1).toInt());
+                } else if (cmd == QLatin1String("regen") && regenDebounce) {
+                    regenDebounce->start();
+                }
+                sock->deleteLater();
+            });
+        }
+    });
+
+    if (parser.isSet(QStringLiteral("settings"))) {
+        auto *d = ensureDialog();
+        d->show();
+        d->raise();
+        d->activateWindow();
     }
 
     if (parser.isSet(QStringLiteral("demo"))) {

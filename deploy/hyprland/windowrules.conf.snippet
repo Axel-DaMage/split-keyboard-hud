@@ -1,0 +1,17 @@
+# split-keyboard-hud window rules — append to ~/.config/hypr/conf/windowrules.conf
+#
+# HUD: floats, pinned on every workspace, no focus (the app also sets
+# WA_TransparentForMouseEvents itself → fully click-through).
+# Position is handled in-app (bottom-right, 18 px margin) so it survives
+# scale changes; title match "( .*)?$" tolerates Qt's " — AppName" suffix
+# and does NOT match the settings window ("-settings" after "hud").
+
+windowrule = match:title ^split-keyboard-hud( .*)?$, float on
+windowrule = match:title ^split-keyboard-hud( .*)?$, pin on
+windowrule = match:title ^split-keyboard-hud( .*)?$, no_focus on
+windowrule = match:title ^split-keyboard-hud( .*)?$, no_initial_focus on
+
+# Settings dialog (--settings / ironbar left click): floats and centers,
+# keeps normal focus so it is interactive.
+windowrule = match:title ^split-keyboard-hud-settings( .*)?$, float on
+windowrule = match:title ^split-keyboard-hud-settings( .*)?$, center on
