@@ -1,8 +1,10 @@
-# split-keyboard
+# split-keyboard-hud
 
-Mini keyboard HUD for the Silakka54 split keyboard — a monkeytype-style,
+Real-time, layer-aware HUD for split keyboards — a monkeytype-style,
 always-on-top, translucent overlay that mirrors your custom firmware layers in
-real time.
+real time. Built for and tested on the **Silakka54** (2× RP2040, QMK/Vial,
+54 keys), but the pipeline (.vil → layout.json → hidraw reports) works for any
+QMK/Vial split keyboard.
 
 ```
 ┌──────────────────────────────────────────────────────────────────┐
@@ -186,6 +188,13 @@ Yes — verified against the vial-qmk/RP2040 sources:
 > The `viz` keymap is the stock Vial keymap + the reporter, so Vial/VIA keeps
 > working — you can still remap layers from the Vial app.
 
+> **Layer count**: QMK defaults `DYNAMIC_KEYMAP_LAYER_COUNT` to 4. The `viz`
+> keymap sets it to **8** in `config.h` — raise it there if your `.vil` uses
+> more layers, then rebuild + reflash both halves. Note that enlarging the
+> count shifts the EEPROM addresses of encoders/QMK settings; keymap data for
+> layers below the old limit survives, higher layers may need re-saving from
+> Vial afterwards.
+
 ### Report format (32 bytes, usage page `0xFF60`)
 
 | bytes | content                                        |
@@ -211,3 +220,7 @@ stale while a key is held.
   `hyprland.lua` is missing or the class changed (`hyprctl clients`).
 - **Auto-regen doesn't fire**: confirm `src.vil`/`src.geom` paths in
   `layout.json` exist; run with `--no-watch` to disable.
+
+## License
+
+MIT — see [LICENSE](LICENSE).
