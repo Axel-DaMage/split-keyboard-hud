@@ -147,16 +147,22 @@ uv pip install --python .venv/bin/python -r requirements.txt qmk
 
 ```bash
 ./firmware/build.sh          # compile → .build/silakka54_viz.uf2
-./firmware/build.sh flash    # compile + guide you through UF2 flashing
+./firmware/build.sh flash    # compile + flash both halves via picotool
 ```
 
-Flashing is per-half (same `.uf2` for both): hold **BOOT**, plug USB, copy the
-`.uf2` to the `RPI-RP2` drive that appears, repeat for the other half. The half
-with USB becomes the master automatically (`is_keyboard_master()` =
-`usb_bus_detected()`), so one binary serves both. **Only the master half needs
-the flash for the HUD to work** — the slave's matrix reaches the master over
-the normal split serial link regardless of its keymap. Flash both halves anyway
-if you ever move the USB cable to the other side.
+Flashing is per-half (same `.uf2` for both): hold **BOOT**, plug that half's
+USB-C, `picotool` writes it directly over USB — **no drive mounting required**
+(works even without udisks2). The half with USB becomes the master
+automatically (`is_keyboard_master()` = `usb_bus_detected()`), so one binary
+serves both. **Only the master half needs the flash for the HUD to work** —
+the slave's matrix reaches the master over the normal split serial link
+regardless of its keymap. Flash both halves anyway if you ever move the USB
+cable to the other side.
+
+`picotool` lives at `~/.local/bin/picotool` (or `$PICOOTOOL`); a udev rule
+`/etc/udev/rules.d/99-rp2040-bootsel.rules` grants user access to the
+`2e8a:0003` bootloader interface. Manual fallback: hold BOOT + plug USB and
+copy the `.uf2` to the `RPI-RP2` drive.
 
 #### Is flashing safe?
 

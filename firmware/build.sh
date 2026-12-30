@@ -101,29 +101,36 @@ if [[ -z "$UF2" ]]; then
     exit 1
 fi
 
+# picotool talks to the RP2040 bootrom directly over USB — no mount/udisks2
+# needed. Build it once: github.com/raspberrypi/picotool (needs pico-sdk >= 2.1).
+PICOOTOOL="${PICOOTOOL:-$HOME/.local/bin/picotool}"
+if [[ ! -x "$PICOOTOOL" ]]; then
+    echo "error: picotool not found at $PICOOTOOL" >&2
+    echo "       Build it: git clone --depth 1 https://github.com/raspberrypi/picotool" >&2
+    echo "       git clone --depth 1 -b 2.2.0 https://github.com/raspberrypi/pico-sdk" >&2
+    echo "       cd picotool/build && PICO_SDK_PATH=../pico-sdk cmake .. && make -j" >&2
+    echo "       cp picotool ~/.local/bin/" >&2
+    echo "       (or flash manually: hold BOOT + plug USB, copy $UF2 to RPI-RP2)" >&2
+    exit 1
+fi
+
 flash_half() {
     local label="$1"
     echo
     echo "=== $label ==="
     echo "Hold the BOOT button on the $label half and plug in its USB cable."
-    echo "Waiting for the RP2040 bootloader drive (up to 60 s)..."
-    local drive=""
-    for _ in $(seq 1 60); do
-        for d in /media/$USER/RPI-RP2 /run/media/$USER/RPI-RP2 \
-                 /media/$USER/RP2350 /run/media/$USER/RP2350; do
-            if [[ -d "$d" ]]; then drive="$d"; break; fi
-        done
-        [[ -n "$drive" ]] && break
-        sleep 1
+    echo "(picotool flashes directly — no drive mounting needed)"
+    # picotool -u waits briefly for the device; retry until it succeeds.
+    for attempt in 1 2 3 4 5; do
+        if "$PICOOTOOL" load -u -f "$UF2"; then
+            echo "Flashed $label. Unplug/replug to boot normally."
+            return 0
+        fi
+        echo "Device not found — is the half in BOOTSEL mode? retrying in 3s..."
+        sleep 3
     done
-    if [[ -z "$drive" ]]; then
-        echo "error: bootloader drive did not appear. Is the half in BOOTSEL mode?" >&2
-        return 1
-    fi
-    echo "Found: $drive — copying $UF2"
-    cp "$UF2" "$drive/$(basename "$UF2")"
-    sync
-    echo "Flashed $label. Unplug/replug to boot normally."
+    echo "error: $label did not flash after 5 attempts" >&2
+    return 1
 }
 
 flash_half "left (USB/master)"
