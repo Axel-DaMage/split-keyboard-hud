@@ -208,7 +208,7 @@ void KeyboardView::paintEvent(QPaintEvent *) {
 
     // keyboard-shaped panel silhouette (union of inflated keycaps)
     p.fillPath(m_panelPath, m_panelBg);
-    p.setPen(QPen(kPanelBorder, 1));
+    p.setPen(QPen(m_accent, 1));
     p.drawPath(m_panelPath);
 
     // ---- keys -------------------------------------------------------------
